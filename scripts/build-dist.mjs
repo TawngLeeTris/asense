@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 
 // 1. Syntax-check critical JS modules
-for (const file of ['server.mjs', 'api/aisense.js', 'api/config.js', 'i18n.js', 'i18n-en.js', 'auth.js', 'script.js']) {
+for (const file of ['scripts/dev-server.mjs', 'api/aisense.js', 'api/config.js', 'i18n.js', 'i18n-en.js', 'auth.js', 'script.js']) {
   execFileSync(process.execPath, ['--check', path.join(ROOT, file)], { stdio: 'inherit' });
 }
 

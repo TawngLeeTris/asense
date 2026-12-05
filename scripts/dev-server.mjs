@@ -1,21 +1,21 @@
 /**
- * ASENSE Local Node.js Development & Production Server (server.mjs)
+ * ASENSE Local Node.js Development Server (scripts/dev-server.mjs)
  * - Automatically loads .env.local and .env into process.env
- * - Serves all static HTML/CSS/JS/3D assets with flat path rewrites (/css/*, /script/*, /img/*, /models/*, /html/*)
+ * - Serves all static HTML/CSS/JS/3D assets with flat path rewrites
  * - Runs server-side API endpoints: /api/config, /api/aisense, /support/chat, /explain
  */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import aisenseHandler from './api/aisense.js';
-import configHandler from './api/config.js';
+import aisenseHandler from '../api/aisense.js';
+import configHandler from '../api/config.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
 
 function loadEnvFile(filename) {
-  const full = path.join(__dirname, filename);
+  const full = path.join(ROOT, filename);
   if (!fs.existsSync(full)) return;
   const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
   for (const line of lines) {
@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (pathname === '/vendor/supabase.js') {
-    const sbPath = path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
+    const sbPath = path.join(ROOT, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
     if (fs.existsSync(sbPath)) {
       res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -94,14 +94,13 @@ const server = http.createServer(async (req, res) => {
   for (const prefix of PREFIX_REWRITES) {
     if (relPath.startsWith(prefix)) {
       const candidate = '/' + relPath.slice(prefix.length);
-      if (fs.existsSync(path.join(__dirname, candidate))) {
+      if (fs.existsSync(path.join(ROOT, candidate))) {
         relPath = candidate;
         break;
       }
     }
   }
 
-  // Block direct static access to sensitive files
   const baseName = path.basename(relPath).toLowerCase();
   if (baseName.startsWith('.env') || relPath.startsWith('/supabase/') || relPath.startsWith('/api/')) {
     res.statusCode = 403;
@@ -109,8 +108,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const filePath = path.normalize(path.join(__dirname, relPath));
-  if (!filePath.startsWith(__dirname) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  const filePath = path.normalize(path.join(ROOT, relPath));
+  if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     res.statusCode = 404;
     res.end('Not Found');
     return;

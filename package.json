@@ -4,8 +4,8 @@
   "description": "ASENSE — Hệ thống Giám sát Asen & Sắt Nước ngầm 3D tương tác, Supabase Auth/GIS & Trợ lý AI AISENSE (Gemini API)",
   "type": "module",
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
     "build": "node scripts/build-dist.mjs"
   },
   "dependencies": {
