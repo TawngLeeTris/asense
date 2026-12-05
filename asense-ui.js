@@ -50,7 +50,7 @@
         curtain.classList.add('is-revealing');
         window.setTimeout(() => {
           curtain.classList.remove('is-revealing');
-        }, 620);
+        }, 350);
       });
     }
 
@@ -91,7 +91,7 @@
 
       window.setTimeout(() => {
         window.location.href = targetUrl.href;
-      }, 390);
+      }, 175);
     });
   }
 
@@ -99,17 +99,15 @@
    * 2. AMBIENT STUDIO LAYERS
    * ======================================================================== */
   function ensureAmbientLayers() {
-    if (!document.querySelector('.asense-grain') && !REDUCED_MOTION) {
+    const isMobile = window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile && !document.querySelector('.asense-grain') && !REDUCED_MOTION) {
       const grain = document.createElement('div');
       grain.className = 'asense-grain';
       grain.setAttribute('aria-hidden', 'true');
       document.body.appendChild(grain);
     }
 
-    const has3D =
-      document.body.classList.contains('about-page') ||
-      document.body.classList.contains('home-scrolly') ||
-      document.body.classList.contains('sensor-showcase-page');
+    const has3D = document.body.classList.contains('about-page');
     if (!has3D && !document.querySelector('.asense-studio-aura')) {
       const aura = document.createElement('div');
       aura.className = 'asense-studio-aura';
@@ -177,13 +175,44 @@
       syncMeasure();
     }
 
-    // Floating Command Dock collapse toggle on map.html
+    // Floating Command Dock collapse toggle (Desktop) & Bottom Sheet toggle (Mobile < 768px)
     const dockToggle = document.getElementById('map-dock-toggle');
+    const sheetHandle = document.getElementById('map-sheet-handle');
     const mapPanel = document.querySelector('.map-panel');
+    const mapEl = document.getElementById('map');
+    const isMobileMap = () => window.matchMedia('(max-width: 768px)').matches;
+
+    const setSheetOpen = (open) => {
+      if (!mapPanel) return;
+      mapPanel.classList.toggle('is-sheet-open', open);
+      if (sheetHandle) {
+        sheetHandle.setAttribute('aria-expanded', String(open));
+        const label = sheetHandle.querySelector('strong');
+        if (label) label.textContent = open ? 'Thu gọn bảng để xem bản đồ' : 'Xem danh sách điểm đo & Bộ lọc';
+      }
+      if (dockToggle) dockToggle.setAttribute('aria-expanded', String(open));
+    };
+
     if (dockToggle && mapPanel) {
       dockToggle.addEventListener('click', () => {
-        const collapsed = mapPanel.classList.toggle('is-dock-collapsed');
-        dockToggle.setAttribute('aria-expanded', String(!collapsed));
+        if (isMobileMap()) {
+          setSheetOpen(!mapPanel.classList.contains('is-sheet-open'));
+        } else {
+          const collapsed = mapPanel.classList.toggle('is-dock-collapsed');
+          dockToggle.setAttribute('aria-expanded', String(!collapsed));
+        }
+      });
+    }
+    if (sheetHandle && mapPanel) {
+      sheetHandle.addEventListener('click', () => {
+        setSheetOpen(!mapPanel.classList.contains('is-sheet-open'));
+      });
+    }
+    if (mapEl && mapPanel) {
+      mapEl.addEventListener('click', () => {
+        if (isMobileMap() && mapPanel.classList.contains('is-sheet-open')) {
+          setSheetOpen(false);
+        }
       });
     }
 
@@ -742,9 +771,24 @@
     });
   }
 
+  function initHomeChapterRail() {
+    const chapters = [...document.querySelectorAll('.home-chapter')];
+    const dots = [...document.querySelectorAll('[data-chapter-dot]')];
+    if (!chapters.length || !dots.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const idx = chapters.indexOf(entry.target);
+        if (idx >= 0) dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+      });
+    }, { threshold: 0.45 });
+    chapters.forEach((ch) => io.observe(ch));
+  }
+
   function boot() {
     initPageCurtain();
     ensureAmbientLayers();
+    initHomeChapterRail();
     initMapCommandCenter();
     initCheckExpandables();
     initCheckEnhancements();

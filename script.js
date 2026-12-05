@@ -503,7 +503,7 @@ function setupAisenseDrawer() {
             <div class="aisense-backdrop" id="aisenseBackdrop"></div>
             <div class="aisense-drawer" id="aisenseDrawer">
                 <div class="aisense-header">
-                    <h3>AISENSE Assistant</h3>
+                    <h3>Trợ lý AISENSE</h3>
                     <button class="aisense-close" id="aisenseClose" aria-label="Đóng">&times;</button>
                 </div>
                 <div class="aisense-body" id="aisenseChatBody">

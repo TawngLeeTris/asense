@@ -4754,3 +4754,650 @@ body.goal-stream-page main.g3-main {
   contain: layout paint;
   transform: translateZ(0);
 }
+
+/* ============================================================================
+ * HIGH-CRAFT UTILITARIAN UI (ZERO-WEBGL HOME, SVG BLUEPRINTS, 0.35s CURTAIN & MOBILE)
+ * ========================================================================== */
+
+/* Ultra-fast 0.35s Koenigsegg Page Curtain */
+.asense-curtain.is-entering,
+.asense-curtain.is-revealing {
+  transition-duration: 0.22s !important;
+  animation-duration: 0.35s !important;
+}
+
+/* Action-First Utilitarian Home Dashboard */
+.util-home-main {
+  padding-top: 76px;
+}
+
+.util-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem clamp(5.5rem, 9vw, 7rem);
+  background: radial-gradient(circle at 20% 10%, rgba(47, 208, 224, 0.14), transparent 55%),
+              linear-gradient(180deg, rgba(10, 22, 29, 0.96) 0%, rgba(6, 13, 18, 0.98) 100%);
+  border-bottom: 1px solid rgba(123, 227, 238, 0.14);
+}
+[data-theme="light"] .util-hero {
+  background: radial-gradient(circle at 20% 10%, rgba(11, 136, 152, 0.12), transparent 55%),
+              linear-gradient(180deg, #eff6f8 0%, #e4eff3 100%);
+}
+
+.util-hero-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.util-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(47, 208, 224, 0.12);
+  border: 1px solid rgba(123, 227, 238, 0.3);
+  color: #8df5ff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 1.2rem;
+}
+[data-theme="light"] .util-status-pill {
+  color: #075966;
+  background: rgba(11, 136, 152, 0.1);
+}
+
+.util-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #35d07f;
+  box-shadow: 0 0 0 4px rgba(53, 208, 127, 0.22);
+}
+
+.util-hero h1 {
+  font-size: clamp(2rem, 4.6vw, 3.35rem);
+  line-height: 1.14;
+  margin: 0 0 1rem;
+  max-width: 18ch;
+}
+
+.util-hero-lead {
+  font-size: clamp(1rem, 1.4vw, 1.16rem);
+  line-height: 1.65;
+  max-width: 60ch;
+  opacity: 0.92;
+  margin: 0 0 1.8rem;
+}
+
+.util-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 1.8rem;
+}
+
+.util-btn-primary,
+.util-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 52px;
+  padding: 0.85rem 1.45rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.util-btn-primary {
+  background: #2fd0e0;
+  color: #051318;
+  border: 1px solid #7be3ee;
+}
+.util-btn-primary:hover { transform: translateY(-2px); background: #5be2ef; }
+
+.util-btn-secondary {
+  background: rgba(17, 34, 43, 0.9);
+  color: #eef6f8;
+  border: 1px solid rgba(123, 227, 238, 0.34);
+}
+[data-theme="light"] .util-btn-secondary {
+  background: #ffffff;
+  color: #0c232c;
+}
+.util-btn-secondary:hover { transform: translateY(-2px); border-color: #2fd0e0; }
+
+.util-btn-primary svg,
+.util-btn-secondary svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.util-risk-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.util-risk-chip {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(10, 22, 29, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #35d07f;
+}
+[data-theme="light"] .util-risk-chip { background: #ffffff; }
+.util-risk-chip.is-warn { border-left-color: #ffb020; }
+.util-risk-chip.is-danger { border-left-color: #ff5a4f; }
+.util-risk-chip strong { display: block; font-size: 1rem; margin-bottom: 0.2rem; }
+.util-risk-chip span { display: block; font-size: 0.9rem; opacity: 0.86; }
+
+/* Zero-GPU Animated SVG Water Wave */
+.util-wave-wrap {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 92px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.util-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+.util-wave-back {
+  fill: rgba(47, 208, 224, 0.12);
+  animation: utilWaveSlide 16s linear infinite;
+}
+.util-wave-front {
+  fill: rgba(47, 208, 224, 0.2);
+  animation: utilWaveSlide 11s linear infinite reverse;
+}
+@keyframes utilWaveSlide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.util-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+.util-section-compact { padding-top: 0.5rem; padding-bottom: 3rem; }
+.util-section-head { margin-bottom: 1.4rem; }
+.util-section-head h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); margin: 0.35rem 0 0; }
+
+.util-action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.util-action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.35rem;
+  border-radius: 16px;
+  background: rgba(13, 25, 32, 0.94);
+  border: 1px solid rgba(123, 227, 238, 0.18);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+[data-theme="light"] .util-action-card { background: #ffffff; border-color: rgba(11, 136, 152, 0.22); }
+.util-action-card.is-accent { border-color: rgba(47, 208, 224, 0.55); }
+.util-action-card:hover { transform: translateY(-3px); border-color: #2fd0e0; }
+.util-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(47, 208, 224, 0.14);
+  color: #2fd0e0;
+}
+.util-card-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.util-action-card strong { font-size: 1.05rem; }
+.util-action-card p { font-size: 0.95rem; line-height: 1.55; opacity: 0.88; margin: 0; flex: 1; }
+.util-card-cta { font-size: 0.92rem; font-weight: 700; color: #2fd0e0; margin-top: 0.35rem; }
+
+.util-goals-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+.util-goal-pill {
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(13, 25, 32, 0.9);
+  border: 1px solid rgba(123, 227, 238, 0.18);
+  text-decoration: none;
+  color: inherit;
+}
+[data-theme="light"] .util-goal-pill { background: #ffffff; }
+.util-goal-pill:hover { border-color: #2fd0e0; }
+.util-goal-pill strong { display: block; font-size: 0.98rem; color: #7be3ee; margin-bottom: 0.2rem; }
+[data-theme="light"] .util-goal-pill strong { color: #096f7d; }
+.util-goal-pill span { font-size: 0.92rem; opacity: 0.88; }
+
+.util-privacy-box { margin-top: 0.5rem; }
+
+/* Interactive SVG Blueprints & Diagrams (ASENSOR + Goals 1, 2, 3) */
+.util-svg-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(22, 54, 68, 0.45), rgba(6, 13, 18, 0.96));
+}
+
+.util-blueprint-svg,
+.util-strata-svg,
+.util-path-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 460px;
+}
+
+.bp-layer,
+.st-layer,
+.g3-svg-node {
+  cursor: pointer;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.bp-layer { opacity: 0.72; }
+.bp-layer.is-active,
+.st-layer.is-active { opacity: 1; filter: drop-shadow(0 0 10px rgba(47, 208, 224, 0.35)); }
+.util-blueprint-svg:not(.is-exploded) .bp-l3 { transform: translateY(58px); }
+.util-blueprint-svg:not(.is-exploded) .bp-l2 { transform: translateY(34px); }
+.util-blueprint-svg:not(.is-exploded) .bp-l1 { transform: translateY(14px); }
+.util-strata-svg:not(.is-exploded) .st-l0 { transform: translateY(28px); }
+.util-strata-svg:not(.is-exploded) .st-l2 { transform: translateY(-28px); }
+
+.bp-label { fill: #eef6f8; font-size: 13px; font-weight: 700; }
+.bp-sub { fill: #9ec0cc; font-size: 11px; }
+
+.g3-svg-node.is-active circle { fill: #2fd0e0; stroke: #ffffff; }
+.g3-svg-node.is-active text { fill: #051318; }
+
+/* Goal 1 Dual-State SVG Clip-Path Comparison */
+.util-ba-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.util-ba-layer svg { width: 100%; height: 100%; display: block; }
+.util-ba-before {
+  clip-path: inset(0 calc(100% - var(--ba-pos, 54%)) 0 0);
+}
+
+/* Lightweight CSS SVG Flow Animations (60fps, zero GPU shaders) */
+.util-svg-flow { animation: utilDashDown 1.1s linear infinite; }
+.util-svg-flow-x { animation: utilDashX 1.6s linear infinite; }
+.util-svg-ripple { animation: utilRippleBob 2.4s ease-in-out infinite alternate; transform-origin: center; }
+
+@keyframes utilDashDown {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes utilDashX {
+  from { stroke-dashoffset: 44; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes utilRippleBob {
+  from { transform: translateY(-2px); }
+  to { transform: translateY(2px); }
+}
+
+/* Sunlight-Readable High-Contrast Mobile Standards (No heavy blur on phones!) */
+@media (max-width: 960px) {
+  .util-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .util-risk-strip,
+  .util-goals-bar { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  body { font-size: 16px; }
+  .util-action-grid { grid-template-columns: 1fr; }
+  .util-btn-primary,
+  .util-btn-secondary,
+  .btn-solid,
+  .btn-outline,
+  .btn-submit,
+  .matrix-tab,
+  .sensor-hotspot-btn,
+  .wb-depth-btn,
+  .g3-step-pill {
+    min-height: 48px !important;
+  }
+  /* Remove backdrop-filter blur on mobile for locked 60fps on budget Android devices */
+  .util-action-card,
+  .editorial-sticky,
+  .editorial-matrix,
+  .wb-hud-inspector,
+  .g3-hud-card,
+  .sensor-spec-card,
+  .map-hud-topbar,
+  header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ============================================================================
+ * FARMER-FRIENDLY ASENSOR GUIDE, 3-LAYER FLOW STRIP & MOBILE MAP BOTTOM SHEET
+ * ========================================================================== */
+
+.asensor-farmer-guide {
+  max-width: 1120px;
+  margin: 0 auto 2rem;
+  padding: 6.2rem 1.5rem 0.5rem;
+}
+
+.asensor-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
+  margin-bottom: 1.4rem;
+}
+.asensor-guide-head h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  margin: 0.35rem 0 0.5rem;
+}
+.asensor-guide-head p {
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 62ch;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.asensor-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.asensor-step-card {
+  padding: 1.35rem;
+  border-radius: 16px;
+  background: rgba(13, 25, 32, 0.94);
+  border: 1px solid rgba(123, 227, 238, 0.2);
+}
+[data-theme="light"] .asensor-step-card { background: #ffffff; }
+.asensor-step-num {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2fd0e0;
+  margin-bottom: 0.45rem;
+}
+.asensor-step-card h3 { font-size: 1.08rem; margin: 0 0 0.45rem; }
+.asensor-step-card p { font-size: 0.96rem; line-height: 1.6; opacity: 0.9; margin: 0; }
+
+/* About Us 3-Layer Operational Data Flow Strip */
+.tech-flow-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.2rem 0 1.8rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  background: rgba(13, 26, 33, 0.92);
+  border: 1px solid rgba(123, 227, 238, 0.24);
+}
+[data-theme="light"] .tech-flow-strip { background: #ffffff; }
+.tech-flow-node { flex: 1; }
+.tech-flow-node strong { display: block; font-size: 0.96rem; color: #7be3ee; margin-bottom: 0.15rem; }
+[data-theme="light"] .tech-flow-node strong { color: #096f7d; }
+.tech-flow-node span { display: block; font-size: 0.86rem; opacity: 0.86; }
+.tech-flow-arrow { font-size: 1.35rem; color: #2fd0e0; font-weight: 700; flex-shrink: 0; }
+
+/* Mobile Map Bottom Sheet (< 768px): Guarantees >= 75-80% Screen Space for Live Map */
+.map-sheet-handle {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .asensor-steps-grid { grid-template-columns: 1fr; }
+  .tech-flow-strip { flex-direction: column; align-items: flex-start; }
+  .tech-flow-arrow { transform: rotate(90deg); align-self: center; }
+}
+
+@media (max-width: 768px) {
+  body.map-command-page {
+    overflow: hidden;
+  }
+  body.map-command-page footer {
+    display: none;
+  }
+  body.map-command-page main.map-page {
+    padding: 58px 0 0 !important;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body.map-command-page .map-command-shell {
+    position: relative;
+    display: block !important;
+    height: calc(100dvh - 58px) !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  /* Compact floating top strip (40px) over the map */
+  body.map-command-page .map-hud-topbar {
+    position: absolute !important;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 600;
+    padding: 6px 10px !important;
+    border-radius: 12px;
+    background: rgba(8, 17, 22, 0.92) !important;
+    border: 1px solid rgba(123, 227, 238, 0.25);
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  body.map-command-page .map-hud-topbar .map-hud-group:last-child {
+    display: none;
+  }
+  body.map-command-page .map-hud-chip {
+    font-size: 0.72rem !important;
+    padding: 4px 8px !important;
+    white-space: nowrap;
+  }
+  body.map-command-page .map-dock-toggle {
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+  }
+  /* Full-screen Live Map occupying > 82% of phone viewport! */
+  body.map-command-page #map,
+  body.map-command-page .map-canvas-wrap {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    border-radius: 0 !important;
+    z-index: 1;
+  }
+  /* Bottom Sheet Drawer collapsed to a sleek 54px bar at the bottom */
+  body.map-command-page .map-panel {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 74dvh !important;
+    max-height: 74dvh !important;
+    z-index: 700 !important;
+    border-radius: 20px 20px 0 0 !important;
+    background: #0a151b !important;
+    border-top: 1px solid rgba(123, 227, 238, 0.35) !important;
+    padding: 0 1rem 1.5rem !important;
+    overflow-y: auto !important;
+    transform: translateY(calc(100% - 54px)) !important;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55) !important;
+  }
+  [data-theme="light"] body.map-command-page .map-panel {
+    background: #ffffff !important;
+  }
+  body.map-command-page .map-panel.is-sheet-open {
+    transform: translateY(0) !important;
+  }
+  body.map-command-page .map-sheet-handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    width: 100%;
+    min-height: 54px;
+    background: inherit;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+  body.map-command-page .map-sheet-pill {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(123, 227, 238, 0.55);
+  }
+  body.map-command-page .map-sheet-handle strong {
+    font-size: 0.92rem;
+    color: #7be3ee;
+  }
+  [data-theme="light"] body.map-command-page .map-sheet-handle strong {
+    color: #096f7d;
+  }
+}
+
+/* ============================================================================
+ * LIGHTWEIGHT ORIGINAL HOME CHAPTER VISUALS (NO WEBGL, 60FPS SVG/CSS)
+ * ========================================================================== */
+
+/* Balanced 2-Column Original Home Chapters (No WebGL, 60fps SVG/CSS) */
+body.home-lightweight .home-chapter-split {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+}
+body.home-lightweight .home-chapter-split .home-chapter-card {
+  max-width: 100%;
+  margin: 0;
+}
+body.home-lightweight .home-chapter-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+body.home-lightweight .home-light-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  filter: drop-shadow(0 18px 36px rgba(47, 208, 224, 0.16));
+}
+.home-float-shape {
+  animation: homeFloatBob 4.2s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+.home-pulse-ring {
+  animation: homePulseGlow 3.6s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+.home-pulse-ring.is-delayed {
+  animation-delay: 1.4s;
+}
+@keyframes homeFloatBob {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(6px); }
+}
+@keyframes homePulseGlow {
+  from { opacity: 0.35; transform: scale(0.96); }
+  to { opacity: 0.95; transform: scale(1.04); }
+}
+
+@media (max-width: 860px) {
+  body.home-lightweight .home-chapter-split {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  body.home-lightweight .home-chapter-split.is-reversed .home-chapter-visual {
+    order: 2;
+  }
+  body.home-lightweight .home-chapter-visual {
+    min-height: 200px;
+  }
+  body.home-lightweight .home-light-svg {
+    max-width: 240px;
+  }
+}
+
+/* ============================================================================
+ * CONSISTENT SINGLE-COLUMN ASENSOR STUDIO (PRESERVES ORIGINAL CARD & TYPE DESIGN)
+ * ========================================================================== */
+.asensor-studio-compact {
+  max-width: 780px;
+  margin: 0 auto;
+  padding-top: 6.2rem;
+}
+
+.asensor-studio-single {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.asensor-inline-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  margin: -0.25rem 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 6px;
+  font-size: 0.86rem;
+  color: var(--muted, #9fb1ba);
+}
+.asensor-inline-steps strong {
+  color: var(--accent, #2fd0e0);
+  font-weight: 600;
+}
+
+.asensor-about-linkbar {
+  margin-top: 1.5rem;
+  text-align: center;
+}

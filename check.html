@@ -38,52 +38,7 @@
     </header>
 
     <main>
-        <!-- Precision Hardware Showcase: 3D Exploded View + 4 Hotspots + Live Telemetry -->
-        <section class="sensor-showcase" aria-label="Trình diễn phần cứng ASENSOR">
-            <div class="sensor-stage-panel">
-                <div id="sensor-3d-canvas" aria-label="Mô hình 3D tách lớp bộ kit ASENSOR"></div>
-                <div class="sensor-stage-topbar">
-                    <span class="stage-pill"><span class="stage-pill-dot"></span>ASENSOR · EXPLODED 3D VIEW</span>
-                    <button type="button" id="sensor-explode-toggle" class="sensor-explode-btn" aria-pressed="true">Tách lớp / Lắp ghép</button>
-                </div>
-                <div class="sensor-hotspots-bar" role="group" aria-label="Chọn bộ phận để phóng to">
-                    <button type="button" class="sensor-hotspot-btn is-active" data-sensor-hotspot="0" aria-pressed="true"><strong>01</strong>Ống Borosilicate</button>
-                    <button type="button" class="sensor-hotspot-btn" data-sensor-hotspot="1" aria-pressed="false"><strong>02</strong>Que thử As/Fe</button>
-                    <button type="button" class="sensor-hotspot-btn" data-sensor-hotspot="2" aria-pressed="false"><strong>03</strong>Thẻ chuẩn màu</button>
-                    <button type="button" class="sensor-hotspot-btn" data-sensor-hotspot="3" aria-pressed="false"><strong>04</strong>Quang học AI</button>
-                </div>
-            </div>
-
-            <div class="sensor-specs-col">
-                <article class="sensor-spec-card">
-                    <span class="home-chapter-kicker" data-spec-code>LAYER 01 · SAMPLE CHAMBER</span>
-                    <h2 data-spec-title>Ống mẫu Borosilicate 3.3</h2>
-                    <p data-spec-desc>Thủy tinh chịu nhiệt trong suốt quang học, vạch chia mL chuẩn hóa thể tích mẫu nước giếng để đảm bảo nồng độ phản ứng đồng nhất.</p>
-                    <span class="sensor-spec-pill" data-spec-metric>50 mL · Độ truyền sáng 92%</span>
-                </article>
-
-                <article class="sensor-spec-card">
-                    <span class="home-chapter-kicker">HIỆU NĂNG ĐO THỰC NGHIỆM (FACTS)</span>
-                    <div class="sensor-telemetry-bars">
-                        <div class="telemetry-bar-row">
-                            <div class="telemetry-bar-head"><span>ASENSOR AI + Thẻ chuẩn màu</span><strong>94% chính xác</strong></div>
-                            <div class="telemetry-track"><div class="telemetry-fill" style="width:94%"></div></div>
-                        </div>
-                        <div class="telemetry-bar-row">
-                            <div class="telemetry-bar-head"><span>Kit đọc bằng mắt thường (68% âm tính giả)</span><strong>32% tin cậy</strong></div>
-                            <div class="telemetry-track"><div class="telemetry-fill is-warn" style="width:32%"></div></div>
-                        </div>
-                        <div class="telemetry-bar-row">
-                            <div class="telemetry-bar-head"><span>Ngưỡng chuẩn màu ΔE &lt; 1.2 (Chuẩn WHO 10 µg/L)</span><strong>Đã hiệu chuẩn</strong></div>
-                            <div class="telemetry-track"><div class="telemetry-fill" style="width:88%"></div></div>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <!-- Redesigned Asymmetric Interactive Studio (Tab-Switched Workspace + Field Reference Companion) -->
-        <section class="asensor-studio" aria-label="Trạm đo và đóng góp dữ liệu ASENSOR">
+        <section class="asensor-studio asensor-studio-compact" aria-label="Trạm đo và đóng góp dữ liệu ASENSOR">
             <div class="asensor-studio-tabs" role="tablist" aria-label="Chọn chế độ làm việc">
                 <button type="button" class="asensor-tab is-active" data-studio-tab="camera" aria-selected="true">
                     <span>01</span><strong>Kiểm tra chất lượng nước giếng</strong>
@@ -93,11 +48,17 @@
                 </button>
             </div>
 
-            <div class="asensor-studio-grid">
+            <div class="asensor-studio-grid asensor-studio-single">
                 <div class="asensor-studio-main">
         <div class="card narrow asensor-panel is-active" id="camera" data-studio-panel="camera">
             <h1>Kiểm Tra Chất Lượng Nước Giếng</h1>
             <p class="sub">Chụp kit test cùng ô trắng tham chiếu, hệ thống sẽ phân tích hình ảnh để ước tính chỉ số Asen và Sắt.</p>
+
+            <div class="asensor-inline-steps" aria-label="Quy trình 3 bước nhanh">
+                <span><strong>1.</strong> Nhúng que thử vào nước</span>
+                <span><strong>2.</strong> Chụp ảnh rõ ánh sáng</span>
+                <span><strong>3.</strong> Xem kết quả đánh giá ngay</span>
+            </div>
 
             <form id="analysis-form" onsubmit="return false;">
                 <div class="form-group">
@@ -266,33 +227,10 @@
             </form>
         </div>
                 </div>
+            </div>
 
-                <aside class="asensor-field-guide" aria-label="Đối chiếu thông số kỹ thuật và ứng dụng">
-                    <span class="home-chapter-kicker">ĐỐI CHIẾU KỸ THUẬT · FACTS</span>
-                    <h3>Chuẩn mực đánh giá ASENSOR</h3>
-                    <div class="field-spec-list">
-                        <div class="field-spec-item">
-                            <strong>≤ 10 µg/L</strong>
-                            <div><span>Ngưỡng an toàn WHO</span><small>Nước đạt chuẩn uống trực tiếp sau lọc cơ bản.</small></div>
-                        </div>
-                        <div class="field-spec-item is-mid">
-                            <strong>10 – 50 µg/L</strong>
-                            <div><span>Ngưỡng cảnh báo cần theo dõi</span><small>Cần kiểm tra tỷ lệ Fe/As và bổ sung vật liệu sắt.</small></div>
-                        </div>
-                        <div class="field-spec-item is-risk">
-                            <strong>&gt; 50 µg/L</strong>
-                            <div><span>Nguy cơ cao</span><small>Ngừng uống trực tiếp, chuyển sang nguồn sạch trên Bản đồ GIS.</small></div>
-                        </div>
-                    </div>
-                    <div class="field-checklist">
-                        <h4>Quy trình 3 bước chụp chuẩn quang học</h4>
-                        <ol>
-                            <li>Đặt que thử kép cạnh ô trắng tham chiếu trên nền phẳng.</li>
-                            <li>Tránh ánh sáng ngược hoặc bóng điện thoại che lên vùng màu.</li>
-                            <li>Chọn mức Asen khu vực gần đúng để mô hình Bayes hiệu chuẩn.</li>
-                        </ol>
-                    </div>
-                </aside>
+            <div class="asensor-about-linkbar">
+                <a class="btn-outline btn-sm" href="about.html#tech">Tìm hiểu nguyên lý công nghệ &amp; thiết bị tại trang Giới thiệu (About Us) →</a>
             </div>
         </section>
     </main>
@@ -318,17 +256,6 @@
     <script src="/script/i18n.js" defer></script>
     <script src="/script/pwa.js" defer></script>
     <script src="/script/asense-ui.js" defer></script>
-    <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-    <script type="module" src="/script/asense-sensor-3d.js"></script>
     <script>
     (() => {
         /* Backend cần có:

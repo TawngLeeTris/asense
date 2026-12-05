@@ -675,7 +675,7 @@ export function createFernComposer(renderer, scene, camera, width, height, bloom
  * ========================================================================== */
 
 export function getOptimalDPR(isMobile = false) {
-  return Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+  return Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5);
 }
 
 /**
