@@ -16,11 +16,14 @@ import {
   addInstancedBolts,
   addContactShadow,
   loadOptionalGLB,
+  getOptimalDPR,
+  createVisibilityLoop,
+  disposeSceneAndRenderer,
 } from '/script/asense-pbr.js';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_MOBILE = window.matchMedia('(max-width: 768px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = getOptimalDPR(IS_MOBILE);
 
 function supportsWebGL() {
   try {
@@ -1074,13 +1077,6 @@ async function bootCompare3D() {
     });
   }
 
-  let isVisible = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      isVisible = entries.some((e) => e.isIntersecting);
-    }, { threshold: 0.05 }).observe(host);
-  }
-
   const ro = new ResizeObserver(() => {
     width = host.clientWidth || 640;
     height = host.clientHeight || 360;
@@ -1091,11 +1087,7 @@ async function bootCompare3D() {
   ro.observe(host);
 
   const clock = new THREE.Clock();
-  let rafId = 0;
-  const render = () => {
-    rafId = requestAnimationFrame(render);
-    if (document.hidden || !isVisible) return;
-
+  const loop = createVisibilityLoop(host, () => {
     const t = clock.getElapsedTime();
     const rotY = REDUCED_MOTION ? 0.35 : Math.sin(t * 0.45) * 0.42;
     const p = pairs[activePair];
@@ -1113,15 +1105,15 @@ async function bootCompare3D() {
 
     renderer.setScissor(splitX, 0, width - splitX, height);
     renderer.render(sceneAfter, camera);
-  };
-  render();
+  });
 
   window.addEventListener('pagehide', () => {
-    cancelAnimationFrame(rafId);
+    loop.destroy();
     ro.disconnect();
     disposeHDRIB();
     disposeHDRIA();
-    renderer.dispose();
+    disposeSceneAndRenderer(sceneBefore, null);
+    disposeSceneAndRenderer(sceneAfter, renderer);
   });
 }
 

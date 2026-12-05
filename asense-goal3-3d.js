@@ -9,11 +9,17 @@
  * while smoothly gliding the 3D camera to frame each milestone node!
  */
 import * as THREE from 'three';
-import { loadStudioHDRI, createDustMotes } from '/script/asense-pbr.js';
+import {
+  loadStudioHDRI,
+  createDustMotes,
+  getOptimalDPR,
+  createVisibilityLoop,
+  disposeSceneAndRenderer,
+} from '/script/asense-pbr.js';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_MOBILE = window.matchMedia('(max-width: 768px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = getOptimalDPR(IS_MOBILE);
 
 function supportsWebGL() {
   try {
@@ -227,13 +233,6 @@ function bootGoal3LeadingStream() {
 
   goStep(0);
 
-  let isVisible = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      isVisible = entries.some((e) => e.isIntersecting);
-    }, { threshold: 0.05 }).observe(host);
-  }
-
   const ro = new ResizeObserver(() => {
     width = host.clientWidth || window.innerWidth;
     height = host.clientHeight || 620;
@@ -245,17 +244,12 @@ function bootGoal3LeadingStream() {
 
   const clock = new THREE.Clock();
   const pt = new THREE.Vector3();
-  let rafId = 0;
 
-  const render = () => {
-    rafId = requestAnimationFrame(render);
-    if (document.hidden || !isVisible) return;
-
+  const loop = createVisibilityLoop(host, () => {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     const damp = 1 - Math.exp(-dt * 5.2);
 
-    // Smoothly glide camera & leading comet along the 3D path
     currentU = THREE.MathUtils.lerp(currentU, targetU, damp);
     spline.getPoint(Math.max(0.01, Math.min(0.99, currentU)), pt);
     cometOrb.position.copy(pt);
@@ -265,7 +259,6 @@ function bootGoal3LeadingStream() {
     currentLook.lerp(targetLook, damp * 0.9);
     camera.lookAt(currentLook);
 
-    // Gentle breathing rotation on milestone crystals
     nodeMeshes.forEach((m, i) => {
       const targetScale = i === activeIdx ? 1.22 : 0.86;
       const nextS = THREE.MathUtils.lerp(m.scale.x, targetScale, damp);
@@ -276,7 +269,6 @@ function bootGoal3LeadingStream() {
       }
     });
 
-    // Flowing luminous energy particles along the leading stream
     const arr = trailGeo.attributes.position.array;
     for (let i = 0; i < trailCount; i++) {
       const u = (t * 0.14 + i / trailCount) % 1;
@@ -289,17 +281,14 @@ function bootGoal3LeadingStream() {
     dust.update(t);
 
     renderer.render(scene, camera);
-  };
-  render();
+  });
 
   window.addEventListener('pagehide', () => {
-    cancelAnimationFrame(rafId);
+    loop.destroy();
     ro.disconnect();
-    conduitGeo.dispose();
-    trailGeo.dispose();
     dust.dispose();
     disposeHDRI();
-    renderer.dispose();
+    disposeSceneAndRenderer(scene, renderer);
   });
 }
 

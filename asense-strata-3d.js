@@ -6,11 +6,20 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { loadStudioHDRI, getPBRSet, createWaterSurface, addContactShadow, createDustMotes } from '/script/asense-pbr.js';
+import {
+  loadStudioHDRI,
+  getPBRSet,
+  createWaterSurface,
+  addContactShadow,
+  createDustMotes,
+  getOptimalDPR,
+  createVisibilityLoop,
+  disposeSceneAndRenderer,
+} from '/script/asense-pbr.js';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_MOBILE = window.matchMedia('(max-width: 860px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = getOptimalDPR(IS_MOBILE);
 
 function supportsWebGL() {
   try {
@@ -326,13 +335,6 @@ function bootGeologicalStrata3D() {
 
   selectLayer(0);
 
-  let isVisible = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      isVisible = entries.some((e) => e.isIntersecting);
-    }, { threshold: 0.05 }).observe(host);
-  }
-
   const ro = new ResizeObserver(() => {
     width = host.clientWidth || window.innerWidth;
     height = host.clientHeight || 620;
@@ -343,10 +345,7 @@ function bootGeologicalStrata3D() {
   ro.observe(host);
 
   const clock = new THREE.Clock();
-  let rafId = 0;
-  const render = () => {
-    rafId = requestAnimationFrame(render);
-    if (document.hidden || !isVisible) return;
+  const loop = createVisibilityLoop(host, () => {
     const dt = Math.min(clock.getDelta(), 0.05);
     const damp = 1 - Math.exp(-dt * 7.5);
     controls.update();
@@ -370,7 +369,6 @@ function bootGeologicalStrata3D() {
         fDummy.scale.set(1, 1, 1);
         fDummy.updateMatrix();
         flowInst.setMatrixAt(i, fDummy.matrix);
-        // Smooth transition from Freshwater Aqua -> Saline Intrusion Amber near the coastal edge
         const salMix = THREE.MathUtils.smoothstep(fx, 0.45, 1.05);
         fTmp.lerpColors(fFresh, fSaline, salMix);
         flowInst.setColorAt(i, fTmp);
@@ -380,16 +378,15 @@ function bootGeologicalStrata3D() {
     }
 
     renderer.render(scene, camera);
-  };
-  render();
+  });
 
   window.addEventListener('pagehide', () => {
-    cancelAnimationFrame(rafId);
+    loop.destroy();
     ro.disconnect();
     controls.dispose();
     dust.dispose();
     disposeHDRI();
-    renderer.dispose();
+    disposeSceneAndRenderer(scene, renderer);
   });
 }
 

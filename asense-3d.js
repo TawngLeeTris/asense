@@ -22,11 +22,12 @@ import {
   createDustMotes,
   createFernComposer,
   loadOptionalGLB,
+  getOptimalDPR,
 } from '/script/asense-pbr.js';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_MOBILE = window.matchMedia('(max-width: 860px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = getOptimalDPR(IS_MOBILE);
 
 function isLightTheme() {
   return document.documentElement.dataset.theme === 'light';

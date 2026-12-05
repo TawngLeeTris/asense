@@ -15,11 +15,14 @@ import {
   addCoolingFins,
   createDustMotes,
   loadOptionalGLB,
+  getOptimalDPR,
+  createVisibilityLoop,
+  disposeSceneAndRenderer,
 } from '/script/asense-pbr.js';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_MOBILE = window.matchMedia('(max-width: 860px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = getOptimalDPR(IS_MOBILE);
 
 function supportsWebGL() {
   try {
@@ -418,15 +421,13 @@ async function bootHome3D() {
   const chapterX = IS_MOBILE ? [0, 0, 0, 0] : [1.05, -1.15, 1.15, 0];
 
   const clock = new THREE.Clock();
-  let rafId = 0;
+  let frameTick = 0;
 
-  const animate = () => {
-    rafId = requestAnimationFrame(animate);
-    if (document.hidden) return;
-
+  const loop = createVisibilityLoop(host, () => {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     const damp = 1 - Math.exp(-dt * 8.0);
+    frameTick++;
 
     pointer.x = THREE.MathUtils.lerp(pointer.x, pointer.tx, damp);
     pointer.y = THREE.MathUtils.lerp(pointer.y, pointer.ty, damp);
@@ -453,7 +454,6 @@ async function bootHome3D() {
       const bx = arrA[i] + (arrB[i] - arrA[i]) * frac;
       const by = arrA[i + 1] + (arrB[i + 1] - arrA[i + 1]) * frac;
       const bz = arrA[i + 2] + (arrB[i + 2] - arrA[i + 2]) * frac;
-      // Multi-harmonic zero-gravity surface-tension capillary oscillation
       const cap1 = Math.sin(by * 3.1 + t * 2.25 + bx * 1.7) * 0.55;
       const cap2 = Math.cos(bx * 2.8 - bz * 2.4 + t * 1.75) * 0.3;
       const cap3 = Math.sin((bx + by - bz) * 4.4 - t * 2.9) * 0.15;
@@ -463,21 +463,21 @@ async function bootHome3D() {
       arr[i + 2] = bz * wave;
     }
     posAttr.needsUpdate = true;
-    geo.computeVertexNormals();
+    // Recompute normals at 30Hz (every 2nd frame) to halve main-thread CPU cost with zero visual loss
+    if (frameTick % 2 === 0 || Math.abs(targetMorph - current.morph) > 0.02) {
+      geo.computeVertexNormals();
+    }
 
     liquidMat.color.lerpColors(colorPalette[idxA], colorPalette[idxB], frac);
 
-    // Smoothly scale-in detailed 3D Camera + multi-element lens around Stage 1 (progress ≈ 1)
     const camStrength = Math.max(0, 1 - Math.abs(current.morph - 1) * 1.55);
     cameraAccent.scale.setScalar(Math.max(0.001, camStrength * 0.96));
     cameraAccent.visible = camStrength > 0.02;
     if (cameraAccent.userData.irisGroup) {
       cameraAccent.userData.irisGroup.rotation.z = Math.sin(t * 1.1) * 0.25;
     }
-    // Smoothly tuck the liquid morph shell inside as the sharp Camera chassis emerges
     morphMesh.scale.setScalar(Math.max(0.28, 1 - camStrength * 0.72));
 
-    // Smoothly scale-in 3D Community Network around Stage 2 (progress ≈ 2)
     const netStrength = Math.max(0, 1 - Math.abs(current.morph - 2) * 1.45);
     networkBuilt.grp.scale.setScalar(Math.max(0.001, netStrength));
     networkBuilt.grp.visible = netStrength > 0.02;
@@ -485,7 +485,6 @@ async function bootHome3D() {
 
     const floatY = REDUCED_MOTION ? 0 : Math.sin(t * 1.15) * 0.075;
     pivot.position.set(current.posX + pointer.x * 0.14, current.posY + floatY - pointer.y * 0.09, 0);
-    // Present the 3D Camera at a crisp 3/4 hero angle so lens barrel & body silhouette read immediately
     const camAngleY = 0.48 + Math.sin(t * 0.65) * 0.16;
     const baseSpin = THREE.MathUtils.lerp(current.rotY + t * 0.16, camAngleY, camStrength);
     const baseTiltX = THREE.MathUtils.lerp(0, 0.14, camStrength);
@@ -493,23 +492,16 @@ async function bootHome3D() {
     dust.update(t);
 
     renderer.render(scene, camera);
-  };
-  animate();
+  });
 
   window.addEventListener('pagehide', () => {
-    cancelAnimationFrame(rafId);
+    loop.destroy();
     themeObs.disconnect();
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('resize', onResize);
-    geo.dispose();
-    liquidMat.dispose();
-    networkBuilt.nodeGeo.dispose();
-    networkBuilt.nodeMat.dispose();
-    networkBuilt.edgeGeo.dispose();
-    networkBuilt.edgeMat.dispose();
     dust.dispose();
     disposeHDRI();
-    renderer.dispose();
+    disposeSceneAndRenderer(scene, renderer);
   });
 }
 

@@ -14,11 +14,14 @@ import {
   addInstancedBolts,
   addContactShadow,
   createDustMotes,
+  getOptimalDPR,
+  createVisibilityLoop,
+  disposeSceneAndRenderer,
 } from '/script/asense-pbr.js';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_MOBILE = window.matchMedia('(max-width: 860px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = getOptimalDPR(IS_MOBILE);
 
 function supportsWebGL() {
   try {
@@ -336,14 +339,6 @@ function bootSensorShowcase3D() {
     btn.addEventListener('click', () => focusHotspot(Number(btn.dataset.sensorHotspot)));
   });
 
-  let isVisible = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(
-      (entries) => { isVisible = entries.some((e) => e.isIntersecting); },
-      { threshold: 0.05 }
-    ).observe(host);
-  }
-
   const ro = new ResizeObserver(() => {
     const w = host.clientWidth || 540;
     const h = host.clientHeight || 480;
@@ -354,10 +349,7 @@ function bootSensorShowcase3D() {
   ro.observe(host);
 
   const clock = new THREE.Clock();
-  let rafId = 0;
-  const render = () => {
-    rafId = requestAnimationFrame(render);
-    if (document.hidden || !isVisible) return;
+  const loop = createVisibilityLoop(host, () => {
     const t = clock.getElapsedTime();
     controls.update();
     if (!REDUCED_MOTION) {
@@ -366,17 +358,16 @@ function bootSensorShowcase3D() {
       dust.update(t);
     }
     renderer.render(scene, camera);
-  };
-  render();
+  });
 
   window.addEventListener('pagehide', () => {
-    cancelAnimationFrame(rafId);
+    loop.destroy();
     ro.disconnect();
     controls.dispose();
     cardTex.dispose();
     dust.dispose();
     disposeHDRI();
-    renderer.dispose();
+    disposeSceneAndRenderer(scene, renderer);
   });
 }
 

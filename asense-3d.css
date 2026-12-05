@@ -644,8 +644,8 @@ body.about-page .step-option:hover strong {
 }
 
 .aisense-drawer {
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   clip-path: inset(0 0 0 100%);
   transition:
     transform 0.58s var(--k-ease),
@@ -887,8 +887,8 @@ body.home-scrolly {
   padding: clamp(1.75rem, 4vw, 2.75rem);
   border: 1px solid var(--line);
   background: linear-gradient(145deg, rgba(11, 18, 24, 0.82), rgba(6, 9, 12, 0.72));
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   box-shadow: inset 0 1px 0 rgba(123, 227, 238, 0.14), 0 24px 64px rgba(0, 0, 0, 0.32);
 }
 
@@ -1298,8 +1298,8 @@ body.map-command-page main.map-page {
   padding: 0.45rem 0.78rem;
   border: 1px solid var(--line);
   background: rgba(6, 9, 12, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: var(--ink);
   font-family: var(--data-font);
   font-size: 0.72rem;
@@ -3763,7 +3763,7 @@ body.goal-workbench-page main.wb-main {
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--line);
   background: rgba(6, 10, 14, 0.82);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
   color: var(--muted);
   text-align: left;
   cursor: pointer;
@@ -3830,7 +3830,7 @@ body.goal-workbench-page main.wb-main {
   flex-direction: column;
   border: 1px solid var(--line);
   background: linear-gradient(155deg, rgba(10, 17, 23, 0.88), rgba(6, 9, 12, 0.84));
-  backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(10px) saturate(135%);
   overflow-y: auto;
 }
 
@@ -4216,7 +4216,7 @@ body.goal-stream-page main.g3-main {
   padding: 0.35rem;
   border: 1px solid var(--line);
   background: rgba(6, 10, 14, 0.8);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
 }
 
 :root[data-theme="light"] .g3-step-rail {
@@ -4259,7 +4259,7 @@ body.goal-stream-page main.g3-main {
   width: min(460px, calc(100% - 2.5rem));
   border: 1px solid var(--line);
   background: linear-gradient(155deg, rgba(10, 17, 23, 0.9), rgba(6, 9, 12, 0.86));
-  backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(10px) saturate(135%);
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.42);
   overflow: hidden;
 }
@@ -4729,4 +4729,28 @@ body.goal-stream-page main.g3-main {
     position: static;
     width: 100%;
   }
+}
+
+/* ============================================================================
+ * GPU COMPOSITOR & 60FPS SCROLL CONTAINMENT OVERRIDES
+ * ========================================================================== */
+.home-3d-stage,
+.ba-compare,
+.wb-stage,
+.g3-stage,
+.tech-3d-stage,
+.sensor-3d-stage {
+  contain: layout paint;
+  will-change: transform;
+}
+
+.chapter-card,
+.editorial-sticky,
+.editorial-matrix,
+.wb-inspector,
+.g3-hud-card,
+.tech-info-panel,
+.sensor-spec-card {
+  contain: layout paint;
+  transform: translateZ(0);
 }

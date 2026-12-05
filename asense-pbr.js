@@ -653,14 +653,117 @@ const FernVignetteGrainShader = {
   `,
 };
 
-export function createFernComposer(renderer, scene, camera, width, height, bloomStrength = 0.52) {
+export function createFernComposer(renderer, scene, camera, width, height, bloomStrength = 0.48) {
+  if (renderer.shadowMap) {
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+  }
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), bloomStrength, 0.36, 0.78);
+  // Half-resolution Bloom buffer reduces GPU fill-rate & bandwidth by 75% with identical glow quality
+  const bw = Math.max(1, Math.floor(width * 0.5));
+  const bh = Math.max(1, Math.floor(height * 0.5));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(bw, bh), bloomStrength, 0.34, 0.8);
   composer.addPass(bloom);
   const filmPass = new ShaderPass(FernVignetteGrainShader);
   composer.addPass(filmPass);
   return { composer, bloom, filmPass };
+}
+
+/* ============================================================================
+ * 3B. TRUE VIEWPORT CULLING (cancelAnimationFrame) & FULL GPU MEMORY DISPOSAL
+ * ========================================================================== */
+
+export function getOptimalDPR(isMobile = false) {
+  return Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+}
+
+/**
+ * True Viewport Culling Loop:
+ * Completely cancels requestAnimationFrame when the 3D host is scrolled offscreen or tab is hidden.
+ */
+export function createVisibilityLoop(hostEl, onFrame) {
+  let rafId = 0;
+  let isVisible = true;
+  let destroyed = false;
+
+  const stop = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  const tick = () => {
+    rafId = 0;
+    if (destroyed || document.hidden || !isVisible) return;
+    onFrame();
+    if (!destroyed && !document.hidden && isVisible) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const start = () => {
+    if (destroyed || document.hidden || !isVisible || rafId) return;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  let io = null;
+  if (hostEl && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((e) => e.isIntersecting);
+        if (isVisible) start();
+        else stop();
+      },
+      { threshold: 0.02, rootMargin: '60px 0px' }
+    );
+    io.observe(hostEl);
+  }
+
+  const onVis = () => {
+    if (document.hidden) stop();
+    else start();
+  };
+  document.addEventListener('visibilitychange', onVis);
+
+  start();
+
+  return {
+    start,
+    stop,
+    destroy() {
+      destroyed = true;
+      stop();
+      if (io) io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    },
+  };
+}
+
+/**
+ * Thorough GPU memory cleanup on page navigation (disposes geometries, materials & forces WebGL context loss)
+ */
+export function disposeSceneAndRenderer(scene, renderer) {
+  if (scene) {
+    scene.traverse((obj) => {
+      if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+        obj.geometry.dispose();
+      }
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m && typeof m.dispose === 'function') m.dispose();
+        }
+      }
+    });
+  }
+  if (renderer) {
+    renderer.dispose();
+    if (typeof renderer.forceContextLoss === 'function') {
+      try { renderer.forceContextLoss(); } catch {}
+    }
+  }
 }
 
 /* ============================================================================

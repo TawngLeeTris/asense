@@ -24,7 +24,7 @@ header{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,border
 header.scrolled{background:var(--header-bg);border-color:var(--line)}
 @media (min-width:861px){
   header{transition:background .4s,backdrop-filter .4s,border-color .4s}
-  header.scrolled{backdrop-filter:blur(12px)}
+  header.scrolled{backdrop-filter:blur(10px)}
 }
 .nav-container{max-width:1400px;margin:0 auto;padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between}
 .logo{text-decoration:none;font-weight:500;letter-spacing:.35em;font-size:1.05rem}
