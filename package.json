@@ -1,0 +1,18 @@
+{
+  "name": "asense-water-platform",
+  "version": "2.0.0",
+  "description": "ASENSE — Hệ thống Giám sát Asen & Sắt Nước ngầm 3D tương tác, Supabase Auth/GIS & Trợ lý AI AISENSE (Gemini API)",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node --check server.mjs && node --check api/aisense.js && node --check api/config.js && node --check i18n.js && node --check i18n-en.js && node --check auth.js && node --check script.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

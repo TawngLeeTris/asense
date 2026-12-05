@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - ASENSE</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/x-icon" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li><a href="about.html">Về chúng tôi</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="card auth">
+            <h1>Đăng ký</h1>
+            <p class="sub">Tạo tài khoản ASENSE chỉ mất vài giây.</p>
+
+            <form id="register-form" novalidate>
+                <div class="form-group">
+                    <label for="name">Họ tên</label>
+                    <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                    <span class="hint">Tối thiểu 8 ký tự.</span>
+                </div>
+                <div class="form-group">
+                    <label for="confirm">Nhập lại mật khẩu</label>
+                    <input id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+                </div>
+                <button class="btn-submit" type="submit">Tạo tài khoản</button>
+                <div id="error" role="alert"></div>
+            </form>
+
+            <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+</body>
+</html>

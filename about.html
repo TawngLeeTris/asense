@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Về ASENSE - Hệ thống Giám sát Nguồn nước</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body class="about-page">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li><a href="about.html" class="active">Về chúng tôi</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="home">
+        <section class="screen hero" id="top">
+            <div class="wrap">
+                <h1>A<span>SENSE</span></h1>
+                <p>Chụp một tấm ảnh, hiểu rõ hơn về chất lượng nước giếng.</p>
+            </div>
+            <a class="scroll-cue" href="#problem" aria-label="Cuộn xuống"></a>
+        </section>
+
+        <section class="screen alt" id="problem">
+            <div class="wrap">
+                <div class="problem-layout">
+                    <div class="stats-chart" aria-label="Biểu đồ dữ liệu đang chọn">
+                        <div class="stats-chart-top">
+                            <span class="stats-chart-kicker">CHỈ SỐ ĐANG XEM</span>
+                            <span class="stats-chart-index" data-chart-index>01 / 03</span>
+                        </div>
+                        <div class="stats-chart-reading">
+                            <span data-chart-label>Tỷ lệ âm tính giả của kit đo mắt thường</span>
+                        </div>
+                        <div class="stats-chart-visuals">
+                            <div class="stats-chart-view stats-chart-view-circle is-active" data-chart-view="0" role="img" aria-label="Biểu đồ tròn: tỷ lệ âm tính giả từ 0 đến 68 phần trăm">
+                                <div class="pie-chart" data-pie-chart>
+                                    <span class="pie-value" data-pie-value>0%</span>
+                                </div>
+                                <div class="pie-legend"><span><i></i> Âm tính giả</span><span><i></i> Còn lại</span></div>
+                            </div>
+                            <div class="stats-chart-view stats-chart-view-ratio" data-chart-view="1" role="img" aria-label="Biểu đồ cột ngang so sánh tỷ lệ sắt và asen">
+                                <div class="ratio-row">
+                                    <div class="ratio-label"><span>Sắt (Fe)</span><strong>250</strong></div>
+                                    <div class="ratio-track"><span class="ratio-fill" data-ratio-value="250" data-ratio-scale="250"></span></div>
+                                </div>
+                                <div class="ratio-row">
+                                    <div class="ratio-label"><span>Asen (As)</span><strong>1</strong></div>
+                                    <div class="ratio-track"><span class="ratio-fill ratio-fill-as" data-ratio-value="1" data-ratio-scale="250"></span></div>
+                                </div>
+                                <p class="chart-note">Tỷ lệ khối lượng cần có để lọc Asen an toàn</p>
+                            </div>
+                            <div class="stats-chart-view stats-chart-view-barriers" data-chart-view="2" aria-label="Ba rào cản khi tự xử lý nước tại nhà">
+                                <div class="barrier-row" data-barrier-row>
+                                    <span class="barrier-index">01</span><span class="barrier-name">Xét nghiệm phòng thí nghiệm có chi phí cao</span><span class="barrier-indicator"><i></i></span>
+                                </div>
+                                <div class="barrier-row" data-barrier-row>
+                                    <span class="barrier-index">02</span><span class="barrier-name">Kit thử bằng mắt có thể đọc sai màu</span><span class="barrier-indicator"><i></i></span>
+                                </div>
+                                <div class="barrier-row" data-barrier-row>
+                                    <span class="barrier-index">03</span><span class="barrier-name">Bể lọc cát có thể thiếu Sắt tự nhiên</span><span class="barrier-indicator"><i></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="problem-aside">
+                        <div class="problem-copy">
+                            <h2 class="reveal">Mối đe dọa thầm lặng từ nguồn nước ngầm</h2>
+                            <p class="lead reveal">Nhiễm độc Asen tự nhiên trong nước giếng đang đe dọa sức khỏe vùng nông thôn. Việc xét nghiệm Lab thì đắt đỏ, trong khi kit test thường bằng mắt lại có sai số lớn, và bể lọc cát dễ mất tác dụng nếu thiếu Sắt tự nhiên.</p>
+                        </div>
+                        <div class="stats" aria-label="Chọn một chỉ số để xem biểu đồ">
+                            <button class="stat-card is-active" type="button" data-stat-index="0" data-stat-number="68" data-stat-suffix="%" data-stat-format="number" aria-pressed="true">
+                                <b>68%</b><span>Tỷ lệ âm tính giả của kit đo mắt thường</span>
+                            </button>
+                            <button class="stat-card" type="button" data-stat-index="1" data-stat-number="250" data-stat-suffix=":1" data-stat-format="number" aria-pressed="false">
+                                <b>250:1</b><span>Tỷ lệ Fe/As tối thiểu để lọc Asen an toàn</span>
+                            </button>
+                            <button class="stat-card" type="button" data-stat-index="2" data-stat-number="3" data-stat-suffix="" data-stat-format="padded" aria-pressed="false">
+                                <b>03</b><span>Rào cản lớn khi tự xử lý nước tại nhà</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen" id="solution">
+            <div class="wrap split">
+                <div>
+                    <h2 class="reveal">Hệ sinh thái chẩn đoán ASENSE</h2>
+                    <p class="lead">Kết hợp kit test so màu kép, thị giác máy tính và mô hình xác suất Bayes để biến "phát hiện độc chất" thành "hướng dẫn xử lý cá nhân hóa".</p>
+                    <ol class="steps" aria-label="Các bước chẩn đoán ASENSE">
+                        <li>
+                            <button class="step-option" type="button" data-solution-step="0" aria-pressed="true">
+                                <strong>Đo nồng độ kép</strong>
+                                <span>Sử dụng kit test để xác định đồng thời nồng độ Asen và Sắt.</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="step-option" type="button" data-solution-step="1" aria-pressed="false">
+                                <strong>Chụp ảnh chuẩn hóa</strong>
+                                <span>Chụp ảnh que thử cùng Thẻ chuẩn màu bằng điện thoại để AI khử nhiễu và đọc kết quả.</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="step-option" type="button" data-solution-step="2" aria-pressed="false">
+                                <strong>Nhận khuyến nghị</strong>
+                                <span>Hệ thống tính toán tỷ lệ Fe/As để hướng dẫn giữ nguyên bể cát, thêm vật liệu lọc, hoặc đổi nguồn nước.</span>
+                            </button>
+                        </li>
+                    </ol>
+                </div>
+                <figure class="media solution-visual" role="img" aria-label="Minh họa hệ sinh thái ASENSE">
+                    <img class="solution-image is-active" src="/img/solution-measure.svg" alt="" aria-hidden="true">
+                    <img class="solution-image" src="/img/solution-capture.svg" alt="" aria-hidden="true">
+                    <img class="solution-image" src="/img/solution-recommend.svg" alt="" aria-hidden="true">
+                    <span class="solution-visual-mark" aria-hidden="true">ASENSE <i></i></span>
+                </figure>
+            </div>
+        </section>
+
+        <section class="screen alt" id="goals">
+            <div class="wrap">
+                <h2 class="reveal">Mục tiêu dự án hướng vì cộng đồng</h2>
+                <div class="goals">
+                    <a class="goal goal-link" href="personalized-treatment.html" aria-label="Xem chi tiết: Cá nhân hóa giải pháp xử lý">
+                        <span class="goal-number" aria-hidden="true">01</span>
+                        <div>
+                            <h3>Cá nhân hóa giải pháp xử lý</h3>
+                            <p>Cung cấp chỉ dẫn chính xác cho từng hộ gia đình cần bổ sung vật liệu gì, liều lượng bao nhiêu dựa trên đặc tính hóa lý giếng nước của chính họ.</p>
+                        </div>
+                        <span class="goal-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+                    </a>
+                    <a class="goal goal-link" href="gis-data-map.html" aria-label="Xem chi tiết: Bản đồ dữ liệu GIS">
+                        <span class="goal-number" aria-hidden="true">02</span>
+                        <div>
+                            <h3>Bản đồ dữ liệu GIS</h3>
+                            <p>Xây dựng hệ thống bản đồ cộng đồng cảnh báo nguy cơ nhiễm Asen và mạng lưới nước sạch lân cận tại các điểm nóng Đồng bằng Sông Cửu Long.</p>
+                        </div>
+                        <span class="goal-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+                    </a>
+                    <a class="goal goal-link" href="low-cost-product.html" aria-label="Xem chi tiết: Sản phẩm chi phí thấp">
+                        <span class="goal-number" aria-hidden="true">03</span>
+                        <div>
+                            <h3>Sản phẩm chi phí thấp</h3>
+                            <p>Tối ưu hóa chi phí kit kiểm tra và mô-đun lọc để phối hợp triển khai thực địa rộng rãi với các tổ chức xã hội.</p>
+                        </div>
+                        <span class="goal-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen" id="journey">
+            <div class="wrap">
+                <h2 class="reveal">Lộ trình triển khai (OISP Presentation Contest 2026)</h2>
+                <p class="lead">Từng cột mốc nghiên cứu, kiểm thử phòng thí nghiệm và triển khai thực địa được phân tầng rõ ràng theo tiến độ 2026.</p>
+                <div class="roadmap-timeline" aria-label="Lộ trình triển khai theo giai đoạn">
+                    <div class="roadmap-spine-track" aria-hidden="true"><div class="roadmap-spine-fill"></div></div>
+                    <article class="roadmap-item is-lit">
+                        <div class="roadmap-meta"><span class="roadmap-phase">GIAI ĐOẠN 01</span><time>Tuần 1 - 2</time></div>
+                        <h3>Khởi động &amp; Định hình</h3>
+                        <p>Gặp gỡ Mentor, chốt đề cương kỹ thuật và hoàn thiện hồ sơ dự án.</p>
+                    </article>
+                    <article class="roadmap-item">
+                        <div class="roadmap-meta"><span class="roadmap-phase">GIAI ĐOẠN 02</span><time>Tuần 3 - 5</time></div>
+                        <h3>Thực nghiệm Lab &amp; App</h3>
+                        <p>Pha mẫu, chuẩn hóa quang học ảnh chụp và lập trình mô hình Web/App beta.</p>
+                    </article>
+                    <article class="roadmap-item">
+                        <div class="roadmap-meta"><span class="roadmap-phase">GIAI ĐOẠN 03</span><time>Tuần 6 - 7</time></div>
+                        <h3>Kiểm thử &amp; Đánh giá</h3>
+                        <p>Kiểm thử chéo với thiết bị Lab (UV-Vis/AAS) để xác thực độ chính xác của AI.</p>
+                    </article>
+                    <article class="roadmap-item">
+                        <div class="roadmap-meta"><span class="roadmap-phase">GIAI ĐOẠN 04</span><time>Tuần 8</time></div>
+                        <h3>Tập luyện Demo</h3>
+                        <p>Chạy thử kịch bản thuyết trình và Demo kiểm tra nước thực tế trực tiếp trên sân khấu.</p>
+                    </article>
+                    <article class="roadmap-item">
+                        <div class="roadmap-meta"><span class="roadmap-phase">GIAI ĐOẠN 05</span><time>Dài hạn</time></div>
+                        <h3>Khởi nghiệp &amp; Mở rộng</h3>
+                        <p>Phát triển dự án thành đề tài Nghiên cứu Khoa học và Khởi nghiệp đổi mới sáng tạo.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen alt" id="tech">
+            <div class="wrap">
+                <div class="tech-core-header">
+                    <div>
+                        <span class="goal-detail-kicker">KIẾN TRÚC LÕI 3D · BẤM TRỰC TIẾP HOẶC KÉO XOAY</span>
+                        <h2 class="reveal">Kiến trúc công nghệ 3 tầng</h2>
+                    </div>
+                    <p class="lead">Hệ thống xử lý triệt để bài toán sai số ánh sáng và âm tính giả nhờ sự kết hợp giữa phần cứng cảm biến, AI thị giác máy tính và bản đồ cộng đồng GIS.</p>
+                </div>
+
+                <div class="tech-core-showcase">
+                    <!-- Center-Stage Horizontal 3D Kinetic Signal Engine -->
+                    <div class="tech-core-stage">
+                        <div id="tech-core-3d-canvas" aria-label="Cỗ máy xử lý dữ liệu 3D Kinetic Signal Engine"></div>
+                        <div class="tech-core-topbar">
+                            <span class="stage-pill"><span class="stage-pill-dot"></span>3D SIGNAL ENGINE · LIVE STREAM</span>
+                            <button type="button" id="tech-core-explode" class="sensor-explode-btn" aria-pressed="true">Mở tấm chắn 3D</button>
+                        </div>
+                    </div>
+
+                    <!-- Right-Side Interactive Module Selector & Live Spec Panel -->
+                    <div class="tech-core-panel">
+                        <div class="tech-core-tabs" role="group" aria-label="Chọn mô-đun công nghệ">
+                            <button type="button" class="tech-core-tab is-active" data-tech-core-btn="0" aria-pressed="true">
+                                <small>TẦNG 01 · EDGE SENSING</small><strong>Thu thập &amp; Laser quét</strong>
+                            </button>
+                            <button type="button" class="tech-core-tab" data-tech-core-btn="1" aria-pressed="false">
+                                <small>TẦNG 02 · NEURAL CORE</small><strong>Phân tích AI &amp; Bayes</strong>
+                            </button>
+                            <button type="button" class="tech-core-tab" data-tech-core-btn="2" aria-pressed="false">
+                                <small>TẦNG 03 · CLOUD GRID</small><strong>Cảnh báo &amp; Cộng đồng</strong>
+                            </button>
+                        </div>
+
+                        <article class="tech-core-spec" id="tech-core-spec" aria-live="polite">
+                            <span class="goal-detail-kicker" data-tc-kicker>TẦNG 01 / 03 · EDGE SENSING MODULE</span>
+                            <h3 data-tc-title>Cụm Thu Thập Quang Học &amp; Vi Mạch Chuẩn Màu</h3>
+                            <p data-tc-desc>Quét quang học mẫu kit so màu kép As/Fe kèm Thẻ chuẩn màu ΔE &lt; 1.2, tự động khử nhiễu ánh sáng môi trường ngay tại hiện trường.</p>
+                            <div class="tech-core-metrics">
+                                <div><strong data-tc-m1>Quét laser ROI</strong><span>Thu nhận tín hiệu</span></div>
+                                <div><strong data-tc-m2>Sai số ΔE &lt; 1.2</strong><span>Chuẩn hóa quang học</span></div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen" id="team">
+            <div class="wrap">
+                <h2 class="reveal">Đội ngũ phát triển (OISP 2026)</h2>
+                <div class="team-char-select" aria-label="Chọn thành viên đội ngũ ASENSE">
+                    <div class="cs-spotlight">
+                        <div class="cs-portrait-frame">
+                            <span class="cs-index-badge" data-cs-num>01 / 06</span>
+                            <div class="cs-avatar-ring" data-cs-code>AS-01</div>
+                            <span class="portrait-placeholder">Ảnh thành viên</span>
+                        </div>
+                        <div class="cs-info">
+                            <span class="cs-info-kicker">ASENSE CORE SQUAD · OISP 2026</span>
+                            <h3 data-cs-name>[Họ tên]</h3>
+                            <p class="cs-role" data-cs-role>[Vai trò]</p>
+                            <p data-cs-bio style="color:var(--muted);font-size:.94rem;line-height:1.68">Điều phối kiến trúc hệ thống ASENSE, kết nối thực nghiệm hóa phân tích và thuật toán AI thực địa.</p>
+                            <div class="cs-meta-grid">
+                                <div class="cs-meta-box"><small>Ngành học</small><strong data-cs-major>[Ngành học]</strong></div>
+                                <div class="cs-meta-box"><small>Danh hiệu</small><strong data-cs-honor>[Danh hiệu]</strong></div>
+                            </div>
+                            <div class="cs-tags" data-cs-tags></div>
+                            <div class="cs-stats">
+                                <div data-cs-stat><div class="cs-stat-head"><span>Phần cứng / Lab</span><span class="cs-stat-val">92</span></div><div class="cs-stat-bar"><div class="cs-stat-fill"></div></div></div>
+                                <div data-cs-stat><div class="cs-stat-head"><span>AI / Computer Vision</span><span class="cs-stat-val">88</span></div><div class="cs-stat-bar"><div class="cs-stat-fill"></div></div></div>
+                                <div data-cs-stat><div class="cs-stat-head"><span>Dữ liệu &amp; GIS</span><span class="cs-stat-val">85</span></div><div class="cs-stat-bar"><div class="cs-stat-fill"></div></div></div>
+                                <div data-cs-stat><div class="cs-stat-head"><span>Triển khai cộng đồng</span><span class="cs-stat-val">90</span></div><div class="cs-stat-bar"><div class="cs-stat-fill"></div></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="roster-dock" role="group" aria-label="Danh sách 6 thành viên">
+                        <button type="button" class="roster-card is-selected" aria-pressed="true" data-num="01 / 06" data-code="AS-01" data-name="[Họ tên 01]" data-role="Trưởng nhóm &amp; Kiến trúc hệ thống" data-major="[Ngành học]" data-honor="[Danh hiệu]" data-accent="#2fd0e0" data-tags="System Design|OISP Lead|Water Tech" data-stats="92,88,85,94" data-bio="Điều phối kiến trúc tổng thể ASENSE, kết nối thực nghiệm hóa phân tích với nền tảng Web/App thực địa.">
+                            <small>01</small><strong>[Họ tên 01]</strong><span>Hệ thống</span>
+                        </button>
+                        <button type="button" class="roster-card" aria-pressed="false" data-num="02 / 06" data-code="AS-02" data-name="[Họ tên 02]" data-role="Thị giác máy tính &amp; AI" data-major="[Ngành học]" data-honor="[Danh hiệu]" data-accent="#7be3ee" data-tags="Computer Vision|Color Calibration|OpenCV" data-stats="78,96,90,82" data-bio="Xây dựng pipeline chuẩn hóa màu ΔE &lt; 1.2, phát hiện vùng ROI que thử và khử nhiễu ánh sáng môi trường.">
+                            <small>02</small><strong>[Họ tên 02]</strong><span>AI &amp; CV</span>
+                        </button>
+                        <button type="button" class="roster-card" aria-pressed="false" data-num="03 / 06" data-code="AS-03" data-name="[Họ tên 03]" data-role="Hóa phân tích &amp; Kit thử" data-major="[Ngành học]" data-honor="[Danh hiệu]" data-accent="#35d07f" data-tags="UV-Vis / AAS|Fe:As 250:1|Lab QA" data-stats="97,76,84,88" data-bio="Thiết kế quy trình so màu kép Asen/Sắt và đối chiếu chuẩn phòng thí nghiệm UV-Vis/AAS tại ĐH Bách khoa.">
+                            <small>03</small><strong>[Họ tên 03]</strong><span>Hóa Lab</span>
+                        </button>
+                        <button type="button" class="roster-card" aria-pressed="false" data-num="04 / 06" data-code="AS-04" data-name="[Họ tên 04]" data-role="Suy diễn Bayes &amp; Dữ liệu GIS" data-major="[Ngành học]" data-honor="[Danh hiệu]" data-accent="#ffb020" data-tags="Bayesian Inference|Spatial GIS|Analytics" data-stats="80,91,96,86" data-bio="Phát triển mô hình xác suất Bayes tính toán rủi ro vượt ngưỡng WHO và hệ thống bản đồ điểm nóng ĐBSCL.">
+                            <small>04</small><strong>[Họ tên 04]</strong><span>Bayes &amp; GIS</span>
+                        </button>
+                        <button type="button" class="roster-card" aria-pressed="false" data-num="05 / 06" data-code="AS-05" data-name="[Họ tên 05]" data-role="Kỹ thuật Phần mềm &amp; UI/UX" data-major="[Ngành học]" data-honor="[Danh hiệu]" data-accent="#2fd0e0" data-tags="Frontend 3D|PWA Mobile|UX Research" data-stats="82,86,88,92" data-bio="Thiết kế trải nghiệm di động trực quan, tối ưu luồng chụp ảnh thực địa cho người dân nông thôn.">
+                            <small>05</small><strong>[Họ tên 05]</strong><span>Web &amp; UX</span>
+                        </button>
+                        <button type="button" class="roster-card" aria-pressed="false" data-num="06 / 06" data-code="AS-06" data-name="[Họ tên 06]" data-role="Triển khai cộng đồng &amp; Đối ngoại" data-major="[Ngành học]" data-honor="[Danh hiệu]" data-accent="#7be3ee" data-tags="Field Testing|Social Impact|Pitching" data-stats="84,78,86,97" data-bio="Kết nối tổ chức xã hội, khảo sát nguồn nước tại thực địa và xây dựng mô hình nhân rộng chi phí thấp.">
+                            <small>06</small><strong>[Họ tên 06]</strong><span>Cộng đồng</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen alt cta" id="try">
+            <div class="wrap">
+                <h2 class="reveal">Bảo vệ nguồn nước gia đình bạn</h2>
+                <p class="lead" style="margin-inline:auto">Chẩn đoán thông minh, nhận giải pháp chính xác chỉ qua một bức ảnh từ điện thoại.</p>
+                <a class="btn" href="check.html">Kiểm tra nước giếng</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát & Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script type="module" src="/script/asense-3d.js"></script>
+</body>
+</html>

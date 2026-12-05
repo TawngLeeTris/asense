@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="166" y1="185" x2="330" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DFFFFF" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#2FD0E0" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="220" y1="425" x2="284" y2="548" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7BE3EE"/>
+      <stop offset="1" stop-color="#0A8A9B"/>
+    </linearGradient>
+    <filter id="glow" x="65" y="110" width="510" height="585" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <circle cx="320" cy="390" r="182" fill="#2FD0E0" fill-opacity=".09" filter="url(#glow)"/>
+  <path d="M148 221h135l-14 337c-1 26-22 47-48 47h-11c-26 0-47-21-48-47l-14-337Z" fill="url(#glass)" stroke="#B8F8FC" stroke-opacity=".8" stroke-width="3"/>
+  <path d="M160 445h111l-4 113c-1 21-18 38-39 38h-25c-21 0-38-17-39-38l-4-113Z" fill="url(#liquid)" fill-opacity=".82"/>
+  <path d="M136 207h159v24H136z" rx="5" fill="#DFFFFF" fill-opacity=".72"/>
+  <path d="M174 258v138m27-138v92m26-92v138m26-138v92" stroke="#DFFFFF" stroke-opacity=".55" stroke-width="3"/>
+  <rect x="351" y="252" width="126" height="308" rx="18" fill="#0C2028" stroke="#7BE3EE" stroke-opacity=".65" stroke-width="2"/>
+  <rect x="376" y="287" width="76" height="44" rx="8" fill="#B9F3E6"/>
+  <rect x="376" y="350" width="76" height="44" rx="8" fill="#7BE3EE"/>
+  <rect x="376" y="413" width="76" height="44" rx="8" fill="#25AFC0"/>
+  <rect x="376" y="476" width="76" height="44" rx="8" fill="#147385"/>
+  <path d="M132 627h358" stroke="#7BE3EE" stroke-opacity=".3" stroke-width="2"/>
+  <circle cx="320" cy="628" r="5" fill="#7BE3EE"/>
+</svg>

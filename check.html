@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra nước giếng - ASENSE</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body class="sensor-showcase-page">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html" class="active">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <!-- Precision Hardware Showcase: 3D Exploded View + 4 Hotspots + Live Telemetry -->
+        <section class="sensor-showcase" aria-label="Trình diễn phần cứng ASENSOR">
+            <div class="sensor-stage-panel">
+                <div id="sensor-3d-canvas" aria-label="Mô hình 3D tách lớp bộ kit ASENSOR"></div>
+                <div class="sensor-stage-topbar">
+                    <span class="stage-pill"><span class="stage-pill-dot"></span>ASENSOR · EXPLODED 3D VIEW</span>
+                    <button type="button" id="sensor-explode-toggle" class="sensor-explode-btn" aria-pressed="true">Tách lớp / Lắp ghép</button>
+                </div>
+                <div class="sensor-hotspots-bar" role="group" aria-label="Chọn bộ phận để phóng to">
+                    <button type="button" class="sensor-hotspot-btn is-active" data-sensor-hotspot="0" aria-pressed="true"><strong>01</strong>Ống Borosilicate</button>
+                    <button type="button" class="sensor-hotspot-btn" data-sensor-hotspot="1" aria-pressed="false"><strong>02</strong>Que thử As/Fe</button>
+                    <button type="button" class="sensor-hotspot-btn" data-sensor-hotspot="2" aria-pressed="false"><strong>03</strong>Thẻ chuẩn màu</button>
+                    <button type="button" class="sensor-hotspot-btn" data-sensor-hotspot="3" aria-pressed="false"><strong>04</strong>Quang học AI</button>
+                </div>
+            </div>
+
+            <div class="sensor-specs-col">
+                <article class="sensor-spec-card">
+                    <span class="home-chapter-kicker" data-spec-code>LAYER 01 · SAMPLE CHAMBER</span>
+                    <h2 data-spec-title>Ống mẫu Borosilicate 3.3</h2>
+                    <p data-spec-desc>Thủy tinh chịu nhiệt trong suốt quang học, vạch chia mL chuẩn hóa thể tích mẫu nước giếng để đảm bảo nồng độ phản ứng đồng nhất.</p>
+                    <span class="sensor-spec-pill" data-spec-metric>50 mL · Độ truyền sáng 92%</span>
+                </article>
+
+                <article class="sensor-spec-card">
+                    <span class="home-chapter-kicker">HIỆU NĂNG ĐO THỰC NGHIỆM (FACTS)</span>
+                    <div class="sensor-telemetry-bars">
+                        <div class="telemetry-bar-row">
+                            <div class="telemetry-bar-head"><span>ASENSOR AI + Thẻ chuẩn màu</span><strong>94% chính xác</strong></div>
+                            <div class="telemetry-track"><div class="telemetry-fill" style="width:94%"></div></div>
+                        </div>
+                        <div class="telemetry-bar-row">
+                            <div class="telemetry-bar-head"><span>Kit đọc bằng mắt thường (68% âm tính giả)</span><strong>32% tin cậy</strong></div>
+                            <div class="telemetry-track"><div class="telemetry-fill is-warn" style="width:32%"></div></div>
+                        </div>
+                        <div class="telemetry-bar-row">
+                            <div class="telemetry-bar-head"><span>Ngưỡng chuẩn màu ΔE &lt; 1.2 (Chuẩn WHO 10 µg/L)</span><strong>Đã hiệu chuẩn</strong></div>
+                            <div class="telemetry-track"><div class="telemetry-fill" style="width:88%"></div></div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Redesigned Asymmetric Interactive Studio (Tab-Switched Workspace + Field Reference Companion) -->
+        <section class="asensor-studio" aria-label="Trạm đo và đóng góp dữ liệu ASENSOR">
+            <div class="asensor-studio-tabs" role="tablist" aria-label="Chọn chế độ làm việc">
+                <button type="button" class="asensor-tab is-active" data-studio-tab="camera" aria-selected="true">
+                    <span>01</span><strong>Kiểm tra chất lượng nước giếng</strong>
+                </button>
+                <button type="button" class="asensor-tab" data-studio-tab="collect" aria-selected="false">
+                    <span>02</span><strong>Đóng góp ảnh kit test thực tế</strong>
+                </button>
+            </div>
+
+            <div class="asensor-studio-grid">
+                <div class="asensor-studio-main">
+        <div class="card narrow asensor-panel is-active" id="camera" data-studio-panel="camera">
+            <h1>Kiểm Tra Chất Lượng Nước Giếng</h1>
+            <p class="sub">Chụp kit test cùng ô trắng tham chiếu, hệ thống sẽ phân tích hình ảnh để ước tính chỉ số Asen và Sắt.</p>
+
+            <form id="analysis-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="photo">Ảnh kit test</label>
+                    <div class="as-dropzone" data-dropzone-for="photo">
+                        <input id="photo" type="file" accept="image/*" capture="environment" required>
+                        <div class="as-dropzone-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        </div>
+                        <strong class="as-dropzone-title" data-dropzone-name>Kéo thả ảnh kit test vào đây hoặc bấm để chọn</strong>
+                        <span class="as-dropzone-sub">Đặt kit thẳng góc · Đủ ánh sáng · Rõ ô trắng tham chiếu</span>
+                        <div class="pick-row" style="justify-content:center;margin-top:.75rem">
+                            <button id="open-camera" type="button" class="btn-outline btn-sm">Mở máy ảnh</button>
+                            <button id="analysis-geo" type="button" class="btn-outline btn-sm">Lấy vị trí GPS</button>
+                        </div>
+                    </div>
+                    <p id="analysis-location-status" class="form-msg" role="status" aria-live="polite"></p>
+                </div>
+
+                <div class="form-group as-prior-box">
+                    <div class="as-prior-head">
+                        <label for="prior">Asen trung bình khu vực (µg/L)</label>
+                        <span class="as-risk-pill is-safe" id="prior-risk-badge">An toàn WHO (≤10)</span>
+                    </div>
+                    <div class="as-prior-presets" role="group" aria-label="Chọn nhanh mức khu vực">
+                        <button type="button" class="as-preset-chip is-active" data-prior-preset="5">Thấp · 5 µg/L</button>
+                        <button type="button" class="as-preset-chip" data-prior-preset="18">Trung bình · 18 µg/L</button>
+                        <button type="button" class="as-preset-chip" data-prior-preset="55">Điểm nóng · 55 µg/L</button>
+                    </div>
+                    <div class="as-slider-row">
+                        <input id="prior-slider" type="range" min="1" max="100" step="1" value="5" aria-label="Thanh trượt Asen khu vực">
+                        <input id="prior" type="number" min="0.1" step="0.1" value="5" required>
+                    </div>
+                    <span class="hint">Thông số tiên nghiệm lấy từ bản đồ địa phương giúp mô hình Bayes hiệu chuẩn chính xác hơn.</span>
+                </div>
+
+                <div class="btn-row">
+                    <button id="run" type="button" class="btn-solid">Phân tích ảnh</button>
+                </div>
+            </form>
+
+            <div id="error" role="alert" aria-live="assertive"></div>
+
+            <canvas id="preview" aria-label="Ảnh xem trước kit test với các vùng phân tích"></canvas>
+
+            <section id="result" aria-live="polite">
+                <p id="verdict"></p>
+                <dl class="data-grid">
+                    <dt>Nồng độ Asen:</dt>
+                    <dd id="as"></dd>
+                    <dt>Nồng độ Sắt:</dt>
+                    <dd id="fe"></dd>
+                    <dt>Xác suất vượt ngưỡng:</dt>
+                    <dd id="p"></dd>
+                </dl>
+
+                <ul id="advice"></ul>
+
+                <div class="btn-row">
+                    <button id="explain" type="button" class="btn-outline">Giải thích bằng ngôn ngữ đơn giản</button>
+                    <a id="to-map" class="btn-outline" href="map.html">Đưa kết quả lên bản đồ</a>
+                </div>
+                <div id="explain-text"></div>
+            </section>
+        </div>
+
+        <div class="card narrow asensor-panel" id="collect" data-studio-panel="collect">
+            <h2>Đóng góp ảnh kit test</h2>
+            <p class="sub">Ánh sáng khác nhau làm màu kit thay đổi. Ảnh bạn gửi, kèm điều kiện chụp, giúp ASENSE hiệu chuẩn mô hình đọc màu. Mỗi ảnh cần thấy rõ kit test và ô trắng tham chiếu.</p>
+
+            <form id="collect-form" novalidate>
+                <div class="form-group">
+                    <label for="c-photos">Ảnh kit test <span class="counter" id="c-count">0/5 ảnh</span></label>
+                    <div class="as-dropzone is-multi" data-dropzone-for="c-photos">
+                        <input id="c-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                        <div class="as-dropzone-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        </div>
+                        <strong class="as-dropzone-title" data-dropzone-name>Kéo thả tối đa 5 ảnh mẫu thực tế (JPG/PNG/WebP)</strong>
+                        <span class="as-dropzone-sub">Mỗi ảnh dưới 8 MB · Giữ ảnh gốc, không áp bộ lọc màu</span>
+                        <div class="as-guide-pills">
+                            <span>✓ Không ngược sáng</span>
+                            <span>✓ Rõ thẻ chuẩn màu</span>
+                            <span>✓ Không chỉnh màu</span>
+                        </div>
+                    </div>
+                    <div class="pick-row" style="margin-top:.65rem">
+                        <button id="c-reuse" type="button" class="btn-outline btn-sm" hidden>Dùng ảnh vừa phân tích</button>
+                    </div>
+                    <div class="thumbs" id="c-thumbs"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="c-kit">Loại kit trong ảnh</label>
+                        <select id="c-kit">
+                            <option value="as">Kit Asen</option>
+                            <option value="fe">Kit Sắt</option>
+                            <option value="both" selected>Cả hai kit</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="c-light">Điều kiện ánh sáng</label>
+                        <select id="c-light">
+                            <option value="outdoor_sun">Ngoài trời, nắng</option>
+                            <option value="outdoor_shade">Ngoài trời, râm</option>
+                            <option value="indoor_white" selected>Trong nhà, đèn trắng</option>
+                            <option value="indoor_warm">Trong nhà, đèn vàng</option>
+                            <option value="other">Khác</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="c-source">Nguồn nước</label>
+                        <select id="c-source">
+                            <option value="drilled_well">Giếng khoan</option>
+                            <option value="dug_well">Giếng đào</option>
+                            <option value="treated">Nước đã lọc hoặc nước máy</option>
+                            <option value="other">Khác</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="c-as">Asen đo ở phòng Lab (µg/L)</label>
+                        <input id="c-as" type="number" min="0" step="any">
+                    </div>
+                    <div class="form-group">
+                        <label for="c-fe">Sắt đo ở phòng Lab (mg/L)</label>
+                        <input id="c-fe" type="number" min="0" step="any">
+                    </div>
+                </div>
+                <span class="hint" style="margin:-.4rem 0 1.1rem">Chỉ điền nếu bạn có kết quả xét nghiệm đúng mẫu nước trong ảnh. Số liệu này dùng để đối chiếu với kết quả AI.</span>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="c-lat">Vĩ độ</label>
+                        <input id="c-lat" type="number" min="-90" max="90" step="any" placeholder="10.03">
+                    </div>
+                    <div class="form-group">
+                        <label for="c-lng">Kinh độ</label>
+                        <input id="c-lng" type="number" min="-180" max="180" step="any" placeholder="105.78">
+                    </div>
+                </div>
+                <div class="pick-row" style="margin:-.3rem 0 1.1rem">
+                    <button id="c-geo" type="button" class="btn-outline btn-sm">Lấy vị trí hiện tại</button>
+                    <span class="hint">Không bắt buộc. Vị trí giúp đối chiếu với bản đồ khu vực.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="c-note">Ghi chú</label>
+                    <textarea id="c-note" maxlength="300" style="min-height:5rem"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="check" for="c-consent">
+                        <input id="c-consent" type="checkbox">
+                        <span>Tôi đồng ý cho ASENSE dùng ảnh và thông tin trên cho mục đích nghiên cứu và cải thiện mô hình.</span>
+                    </label>
+                </div>
+
+                <div class="btn-row">
+                    <button id="c-send" type="submit" class="btn-solid">Gửi ảnh</button>
+                </div>
+                <p id="c-msg" class="form-msg" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+                </div>
+
+                <aside class="asensor-field-guide" aria-label="Đối chiếu thông số kỹ thuật và ứng dụng">
+                    <span class="home-chapter-kicker">ĐỐI CHIẾU KỸ THUẬT · FACTS</span>
+                    <h3>Chuẩn mực đánh giá ASENSOR</h3>
+                    <div class="field-spec-list">
+                        <div class="field-spec-item">
+                            <strong>≤ 10 µg/L</strong>
+                            <div><span>Ngưỡng an toàn WHO</span><small>Nước đạt chuẩn uống trực tiếp sau lọc cơ bản.</small></div>
+                        </div>
+                        <div class="field-spec-item is-mid">
+                            <strong>10 – 50 µg/L</strong>
+                            <div><span>Ngưỡng cảnh báo cần theo dõi</span><small>Cần kiểm tra tỷ lệ Fe/As và bổ sung vật liệu sắt.</small></div>
+                        </div>
+                        <div class="field-spec-item is-risk">
+                            <strong>&gt; 50 µg/L</strong>
+                            <div><span>Nguy cơ cao</span><small>Ngừng uống trực tiếp, chuyển sang nguồn sạch trên Bản đồ GIS.</small></div>
+                        </div>
+                    </div>
+                    <div class="field-checklist">
+                        <h4>Quy trình 3 bước chụp chuẩn quang học</h4>
+                        <ol>
+                            <li>Đặt que thử kép cạnh ô trắng tham chiếu trên nền phẳng.</li>
+                            <li>Tránh ánh sáng ngược hoặc bóng điện thoại che lên vùng màu.</li>
+                            <li>Chọn mức Asen khu vực gần đúng để mô hình Bayes hiệu chuẩn.</li>
+                        </ol>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script type="module" src="/script/asense-sensor-3d.js"></script>
+    <script>
+    (() => {
+        /* Backend cần có:
+             POST /analyze  (multipart: image, prior_median)          - đã có
+             POST /explain  (JSON: kết quả của /analyze)              - đã có
+             POST /collect  (multipart: images[], kit, light, source, as_ref, fe_ref, lat, lng, note, consent) - mới */
+        const API = window.ASENSE_API_BASE || "";
+        const PENDING_KEY = "asense:pending"; // chuyển kết quả sang map.html
+
+        const $ = (id) => document.getElementById(id);
+        const LABEL = { red: "Nguy cơ cao", amber: "Chưa chắc chắn", green: "Nguy cơ thấp" };
+        const MAX_FILES = 5, MAX_BYTES = 8 * 1024 * 1024;
+        let lastResult = null, lastFile = null;
+
+        const showError = (msg) => { $("error").textContent = msg; };
+
+        $("open-camera").addEventListener("click", () => {
+            if (!window.isSecureContext) {
+                showError("Mở camera cần HTTPS (hoặc localhost khi phát triển).");
+                return;
+            }
+            $("photo").click();
+        });
+
+        $("analysis-geo").addEventListener("click", () => {
+            const status = $("analysis-location-status");
+            if (!window.isSecureContext) {
+                status.textContent = "Lấy vị trí GPS cần HTTPS (hoặc localhost khi phát triển).";
+                status.className = "form-msg err";
+                return;
+            }
+            if (!navigator.geolocation) {
+                status.textContent = "Trình duyệt không hỗ trợ định vị.";
+                status.className = "form-msg err";
+                return;
+            }
+            status.textContent = "Đang xin quyền truy cập vị trí…";
+            status.className = "form-msg";
+            navigator.geolocation.getCurrentPosition((position) => {
+                $("c-lat").value = position.coords.latitude.toFixed(5);
+                $("c-lng").value = position.coords.longitude.toFixed(5);
+                status.textContent = "Đã lấy vị trí. Vị trí này sẽ được dùng nếu bạn gửi ảnh đóng góp.";
+                status.className = "form-msg ok";
+            }, () => {
+                status.textContent = "Không lấy được vị trí. Hãy cho phép truy cập GPS trong trình duyệt hoặc thử lại.";
+                status.className = "form-msg err";
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        });
+
+        async function call(path, options) {
+            let res;
+            try { res = await fetch(API + path, options); }
+            catch {
+                throw new Error(navigator.onLine
+                    ? "Không kết nối được máy chủ phân tích. Hãy thử lại."
+                    : "Bạn đang ngoại tuyến. Phân tích, giải thích và gửi ảnh cần kết nối Internet.");
+            }
+            let data = null;
+            try { data = await res.json(); } catch { /* phản hồi không phải JSON */ }
+            if (!res.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Có lỗi xảy ra.");
+            if (data === null) throw new Error("Máy chủ trả về dữ liệu không hợp lệ.");
+            return data;
+        }
+
+        /* ---------- 1. Phân tích ảnh ---------- */
+        function drawPreview(file, roi) {
+            const img = new Image();
+            img.onload = () => {
+                const c = $("preview"), scale = Math.min(1, 720 / img.width);
+                c.width = img.width * scale; c.height = img.height * scale;
+                c.style.display = "block";
+                const ctx = c.getContext("2d");
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                ctx.lineWidth = 3; ctx.font = "16px system-ui"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2fd0e0";
+                for (const [name, [x1, y1, x2, y2]] of Object.entries(roi || {})) {
+                    ctx.strokeRect(x1 * c.width, y1 * c.height, (x2 - x1) * c.width, (y2 - y1) * c.height);
+                    ctx.fillText(name, x1 * c.width, y1 * c.height - 6);
+                }
+                URL.revokeObjectURL(img.src);
+            };
+            img.src = URL.createObjectURL(file);
+        }
+
+        function render(r) {
+            const box = $("result");
+            box.className = r.level; box.style.display = "block";
+            $("verdict").textContent = LABEL[r.level] || r.level;
+            $("as").textContent = `${r.as_ppb} µg/L`;
+            $("fe").textContent = `${r.fe_mgl} mg/L`;
+            $("p").textContent = `${Math.round(r.p_as_exceed * 100)}%`;
+            $("advice").replaceChildren(...(r.advice || []).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
+            $("explain-text").textContent = "";
+        }
+
+        $("photo").addEventListener("change", () => {
+            const f = $("photo").files[0];
+            if (f) drawPreview(f, null);
+        });
+
+        $("run").addEventListener("click", async () => {
+            const file = $("photo").files[0];
+            if (!file) return showError("Chọn một ảnh kit trước.");
+            showError(""); $("run").disabled = true;
+            const body = new FormData();
+            body.append("image", file);
+            body.append("prior_median", $("prior").value || "5");
+            try {
+                lastResult = await call("/analyze", { method: "POST", body });
+                lastFile = file;
+                render(lastResult);
+                drawPreview(file, lastResult.roi);
+                $("c-reuse").hidden = false;
+            } catch (e) { showError(e.message); }
+            finally { $("run").disabled = false; }
+        });
+
+        $("explain").addEventListener("click", async () => {
+            if (!lastResult) return;
+            $("explain").disabled = true; $("explain-text").textContent = "Đang soạn lời giải thích…";
+            try {
+                const out = await call("/explain", {
+                    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastResult),
+                });
+                $("explain-text").textContent = out.text;
+            } catch (e) { $("explain-text").textContent = ""; showError(e.message); }
+            finally { $("explain").disabled = false; }
+        });
+
+        // Chuyển kết quả sang trang bản đồ (map.html sẽ điền sẵn vào form thêm điểm)
+        $("to-map").addEventListener("click", () => {
+            if (!lastResult) return;
+            try {
+                localStorage.setItem(PENDING_KEY, JSON.stringify({
+                    as_ppb: lastResult.as_ppb, fe_mgl: lastResult.fe_mgl, level: lastResult.level, ts: Date.now(),
+                }));
+            } catch { /* trình duyệt chặn lưu trữ: vẫn chuyển trang, chỉ không điền sẵn */ }
+        });
+
+        /* ---------- 2. Thu thập hình ảnh ---------- */
+        const picked = []; // { file, url }
+
+        function say(text, kind) {
+            const m = $("c-msg");
+            m.className = "form-msg" + (kind ? " " + kind : "");
+            m.textContent = text;
+        }
+
+        function refreshThumbs() {
+            $("c-thumbs").replaceChildren(...picked.map((it, i) => {
+                const img = Object.assign(document.createElement("img"), { src: it.url, alt: `Ảnh ${i + 1}` });
+                const del = Object.assign(document.createElement("button"), { type: "button", textContent: "×" });
+                del.setAttribute("aria-label", `Xoá ảnh ${i + 1}`);
+                del.addEventListener("click", () => {
+                    URL.revokeObjectURL(it.url);
+                    picked.splice(picked.indexOf(it), 1);
+                    refreshThumbs();
+                });
+                const box = document.createElement("div");
+                box.className = "thumb";
+                box.append(img, del);
+                return box;
+            }));
+            $("c-count").textContent = `${picked.length}/${MAX_FILES} ảnh`;
+        }
+
+        function addFiles(files) {
+            const problems = [];
+            for (const f of files) {
+                if (picked.some((it) => it.file === f)) continue;
+                if (picked.length >= MAX_FILES) { problems.push(`Tối đa ${MAX_FILES} ảnh mỗi lần gửi.`); break; }
+                if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { problems.push(`${f.name}: chỉ nhận ảnh JPG, PNG hoặc WebP.`); continue; }
+                if (f.size > MAX_BYTES) { problems.push(`${f.name}: lớn hơn 8 MB.`); continue; }
+                picked.push({ file: f, url: URL.createObjectURL(f) });
+            }
+            refreshThumbs();
+            say(problems.join(" "), problems.length ? "err" : "");
+        }
+
+        $("c-photos").addEventListener("change", (e) => {
+            addFiles([...e.target.files]);
+            e.target.value = ""; // cho phép chọn lại cùng một file
+        });
+
+        $("c-reuse").addEventListener("click", () => { if (lastFile) addFiles([lastFile]); });
+
+        $("c-geo").addEventListener("click", () => {
+            if (!navigator.geolocation) return say("Trình duyệt không hỗ trợ định vị.", "err");
+            say("Đang lấy vị trí…");
+            navigator.geolocation.getCurrentPosition(
+                (p) => {
+                    $("c-lat").value = p.coords.latitude.toFixed(5);
+                    $("c-lng").value = p.coords.longitude.toFixed(5);
+                    say("");
+                },
+                () => say("Không lấy được vị trí. Hãy cho phép truy cập vị trí (cần HTTPS hoặc localhost), hoặc bỏ trống mục này.", "err"),
+                { enableHighAccuracy: true, timeout: 10000 },
+            );
+        });
+
+        $("collect-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!picked.length) return say("Chọn ít nhất một ảnh.", "err");
+
+            const lat = $("c-lat").value.trim(), lng = $("c-lng").value.trim();
+            if ((lat === "") !== (lng === "")) return say("Điền đủ cả vĩ độ và kinh độ, hoặc bỏ trống cả hai.", "err");
+            if (lat !== "" && !(Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180)) return say("Toạ độ không hợp lệ.", "err");
+            for (const id of ["c-as", "c-fe"]) {
+                const v = $(id).value.trim();
+                if (v !== "" && !(Number(v) >= 0)) return say("Nồng độ đo ở phòng Lab phải là số không âm.", "err");
+            }
+            if (!$("c-consent").checked) return say("Hãy đồng ý chia sẻ dữ liệu trước khi gửi.", "err");
+
+            const body = new FormData();
+            picked.forEach((it) => body.append("images", it.file));
+            body.append("kit", $("c-kit").value);
+            body.append("light", $("c-light").value);
+            body.append("source", $("c-source").value);
+            body.append("as_ref", $("c-as").value.trim());
+            body.append("fe_ref", $("c-fe").value.trim());
+            body.append("lat", lat);
+            body.append("lng", lng);
+            body.append("note", $("c-note").value.trim());
+            body.append("consent", "true");
+
+            $("c-send").disabled = true; say("Đang gửi ảnh…");
+            try {
+                await call("/collect", { method: "POST", body });
+                const n = picked.length;
+                picked.splice(0).forEach((it) => URL.revokeObjectURL(it.url));
+                refreshThumbs();
+                $("collect-form").reset();
+                say(`Đã nhận ${n} ảnh. Cảm ơn bạn đã đóng góp!`, "ok");
+            } catch (err) { say(err.message, "err"); }
+            finally { $("c-send").disabled = false; }
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản phẩm chi phí thấp - ASENSE</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body class="goal-detail-page goal-stream-page">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li><a href="about.html" class="active">Về chúng tôi</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="g3-main">
+        <section class="g3-stage" aria-label="Dòng chảy ánh sáng dẫn hướng 3D Mục tiêu 3">
+            <!-- Full-Stage 3D Leading Light Stream & Camera Choreography -->
+            <div id="g3-stream-3d" class="g3-3d-canvas" aria-label="Dòng chảy ánh sáng 3D dẫn hướng qua 4 chặng"></div>
+
+            <!-- Floating Step Progress Bar (Visual Leading Rail) -->
+            <nav class="g3-step-rail" aria-label="Chọn chặng dẫn hướng">
+                <button type="button" class="g3-step-pill is-active" data-g3-step="0" aria-pressed="true"><span>01</span>Sứ mệnh</button>
+                <button type="button" class="g3-step-pill" data-g3-step="1" aria-pressed="false"><span>02</span>&lt; 25.000đ</button>
+                <button type="button" class="g3-step-pill" data-g3-step="2" aria-pressed="false"><span>03</span>3 phút</button>
+                <button type="button" class="g3-step-pill" data-g3-step="3" aria-pressed="false"><span>04</span>Cộng đồng</button>
+            </nav>
+
+            <!-- Floating Choreographed Story Card -->
+            <article class="g3-hud-card" id="g3-hud-card" aria-live="polite">
+                <figure class="g3-photo">
+                    <img data-g3-img src="https://images.unsplash.com/photo-1538300342682-cf57afb97285?auto=format&fit=crop&w=800&q=80" alt="Nước sạch cộng đồng chi phí thấp">
+                    <span class="g3-fact-badge" data-g3-fact>&gt; 95% tiết kiệm</span>
+                </figure>
+
+                <div class="g3-body">
+                    <span class="goal-detail-kicker" data-g3-kicker>CHẶNG 01 / 04 · SỨ MỆNH KHỞI NGUỒN</span>
+                    <h1 data-g3-title>Công nghệ chỉ có ý nghĩa khi mọi gia đình đều chạm tới được.</h1>
+                    <blockquote class="g3-quote" data-g3-quote>“Người nông dân vùng xa xứng đáng kiểm tra nước giếng nhà mình với chi phí chỉ bằng một bữa sáng.”</blockquote>
+                    <p class="g3-desc" data-g3-desc>ASENSE phá bỏ rào cản tài chính để biến kiểm tra chất lượng nước giếng từ đặc quyền phòng thí nghiệm thành thói quen phổ cập.</p>
+
+                    <!-- Dynamic Per-Step Mini Visuals -->
+                    <div class="g3-mini-visual" data-g3-chart="cost" hidden>
+                        <div class="cost-chart">
+                            <div class="cost-bar-row"><div class="cost-bar-label"><span>Máy lọc RO / Lab UV-Vis</span><strong>500k – 4.5M VNĐ</strong></div><div class="cost-bar-track"><div class="cost-bar-fill is-high" style="width:100%"></div></div></div>
+                            <div class="cost-bar-row"><div class="cost-bar-label"><span>Kit ASENSE + AI điện thoại</span><strong>&lt; 25.000 VNĐ</strong></div><div class="cost-bar-track"><div class="cost-bar-fill" style="width:10%"></div></div></div>
+                        </div>
+                    </div>
+
+                    <div class="g3-mini-visual" data-g3-chart="speed" hidden>
+                        <div class="g3-speed-row">
+                            <svg class="cn-spark" viewBox="0 0 96 40" aria-hidden="true"><polyline points="4,34 26,28 48,18 70,12 92,6" fill="none" stroke="#2fd0e0" stroke-width="2.5"/><circle cx="92" cy="6" r="3.5" fill="#7be3ee"/></svg>
+                            <span><strong>3 phút</strong> từ lấy mẫu nước giếng đến nhận kết quả AI</span>
+                        </div>
+                    </div>
+
+                    <div class="g3-mini-visual" data-g3-chart="impact" hidden>
+                        <div class="goal-detail-actions" style="padding:0">
+                            <a class="btn-solid btn-sm" href="check.html">Trải nghiệm ASENSOR</a>
+                            <a class="btn-outline btn-sm" href="about.html">Về trang giới thiệu</a>
+                        </div>
+                    </div>
+
+                    <div class="g3-nav-controls">
+                        <button type="button" class="btn-outline btn-sm" id="g3-prev">← Trước</button>
+                        <button type="button" class="btn-solid btn-sm" id="g3-next">Chặng tiếp theo →</button>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script type="module" src="/script/asense-goal3-3d.js"></script>
+</body>
+</html>

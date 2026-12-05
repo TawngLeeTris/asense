@@ -1,0 +1,26 @@
+# Environment variables & secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+config.php
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build / Deployment / Cache
+.vercel/
+.netlify/
+dist/
+build/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cá nhân hóa giải pháp xử lý - ASENSE</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body class="goal-detail-page goal-editorial-page">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li><a href="about.html" class="active">Về chúng tôi</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="editorial-split">
+            <!-- LEFT STICKY COLUMN: Investigative Narrative, Quote & Key Facts -->
+            <aside class="editorial-sticky">
+                <span class="goal-detail-kicker">HỒ SƠ ĐIỀU TRA 01 · XỬ LÝ CÁ NHÂN HÓA</span>
+                <h1>Một công thức lọc chung không cứu được mọi giếng nước.</h1>
+                <p class="editorial-lead">Mỗi giếng nước ngầm có tỷ lệ Asen và Sắt khác biệt. ASENSE đo định lượng kép để kê đúng “đơn lọc” cho từng hộ gia đình.</p>
+
+                <blockquote class="story-quote editorial-quote">
+                    “Nước sạch không bắt đầu từ thiết bị đắt nhất — mà từ việc hiểu chính xác điều gì đang ẩn giấu trong giếng nhà mình.”
+                    <cite>— ASENSE RESEARCH · ĐH BÁCH KHOA TP.HCM</cite>
+                </blockquote>
+
+                <div class="editorial-facts" aria-label="Số liệu thực tế">
+                    <div class="ed-fact"><strong>250 : 1</strong><span>Tỷ lệ Fe/As tối thiểu để bể cát lọc Asen an toàn</span></div>
+                    <div class="ed-fact"><strong>10 µg/L</strong><span>Ngưỡng giới hạn Asen nước uống chuẩn WHO</span></div>
+                    <div class="ed-fact"><strong>68% → &lt;6%</strong><span>Giảm sai số âm tính giả nhờ chuẩn màu AI</span></div>
+                </div>
+
+                <div class="goal-detail-actions">
+                    <a class="btn-solid" href="check.html">Đo giếng ngay</a>
+                    <a class="btn" href="about.html">Về trang giới thiệu</a>
+                </div>
+            </aside>
+
+            <!-- RIGHT INTERACTIVE MATRIX: Direct Scenario Switcher + Before/After Slider + Live Charts -->
+            <section class="editorial-matrix" aria-label="Ma trận đối chiếu 3 kịch bản xử lý">
+                <div class="matrix-tabs" role="tablist" aria-label="Chọn kịch bản để đối chiếu">
+                    <button type="button" class="matrix-tab is-active" data-matrix-idx="0" aria-selected="true">
+                        <small>KỊCH BẢN 01</small><strong>Duy trì bể cát</strong>
+                    </button>
+                    <button type="button" class="matrix-tab" data-matrix-idx="1" aria-selected="false">
+                        <small>KỊCH BẢN 02</small><strong>Bổ sung vật liệu Fe</strong>
+                    </button>
+                    <button type="button" class="matrix-tab" data-matrix-idx="2" aria-selected="false">
+                        <small>KỊCH BẢN 03</small><strong>Chuyển nguồn nước</strong>
+                    </button>
+                </div>
+
+                <!-- Pixel-Matched Dual-State 3D Scissor Comparison Slider -->
+                <div class="ba-compare" id="g1-compare" style="--ba-pos:54%">
+                    <div id="g1-compare-3d" class="ba-3d-stage" aria-label="So sánh đối xứng mô hình 3D nước nhiễm Asen và sau xử lý ASENSE"></div>
+                    <span class="ba-tag ba-tag-left" data-m-tag-before>TRƯỚC · NHIỄM ASEN / THIẾU SẮT</span>
+                    <span class="ba-tag ba-tag-right" data-m-tag-after>SAU · TINH KHIẾT CHUẨN WHO (≤10 µg/L)</span>
+                    <div class="ba-divider" aria-hidden="true"><span>↔</span></div>
+                    <input type="range" class="ba-range" id="g1-ba-slider" min="10" max="90" value="54" aria-label="Kéo thanh so sánh 3D trước và sau">
+                </div>
+
+                <!-- Active Scenario Narrative & Dynamic Telemetry Chart -->
+                <article class="matrix-panel" aria-live="polite">
+                    <div class="matrix-panel-head">
+                        <span class="dossier-badge is-safe" data-m-badge>As ≤ 10 µg/L · Fe/As ≥ 250:1</span>
+                        <span class="matrix-cost-tag" data-m-cost>Chi phí nâng cấp: 0 VNĐ</span>
+                    </div>
+                    <h2 data-m-title>Kịch bản 01: Duy trì bể lọc cát hiện có</h2>
+                    <p data-m-desc>Hàm lượng Sắt tự nhiên đủ đồng kết tủa Asen xuống ngưỡng an toàn. Hộ gia đình không cần mua máy lọc mới — chỉ rửa lớp cát bề mặt và kiểm tra định kỳ 3 tháng/lần.</p>
+
+                    <div class="matrix-live-charts" aria-label="Biểu đồ chỉ số động theo kịch bản">
+                        <div class="cost-bar-row">
+                            <div class="cost-bar-label"><span>Hiệu suất khử Asen đạt được</span><strong data-m-v1>94%</strong></div>
+                            <div class="cost-bar-track"><div class="cost-bar-fill matrix-bar" data-m-b1 style="width:94%"></div></div>
+                        </div>
+                        <div class="cost-bar-row">
+                            <div class="cost-bar-label"><span>Mức tiết kiệm so với lắp RO mới</span><strong data-m-v2>100%</strong></div>
+                            <div class="cost-bar-track"><div class="cost-bar-fill matrix-bar" data-m-b2 style="width:100%"></div></div>
+                        </div>
+                        <div class="cost-bar-row">
+                            <div class="cost-bar-label"><span>Độ an toàn nước uống sau xử lý</span><strong data-m-v3>96%</strong></div>
+                            <div class="cost-bar-track"><div class="cost-bar-fill matrix-bar" data-m-b3 style="width:96%"></div></div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script type="module" src="/script/asense-compare-3d.js"></script>
+</body>
+</html>

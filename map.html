@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản đồ nước giếng - ASENSE</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+</head>
+<body class="map-command-page">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html" class="active">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="map-page">
+        <div class="map-command-shell">
+            <div class="map-hud-topbar" aria-label="Thống kê dữ liệu không gian">
+                <div class="map-hud-group">
+                    <button type="button" id="map-dock-toggle" class="map-dock-toggle" aria-expanded="true">Bảng điều khiển</button>
+                    <span class="map-hud-chip">TỔNG ĐIỂM <strong id="hud-total">7</strong></span>
+                    <span class="map-hud-chip is-safe">AN TOÀN ≤10 <strong id="hud-safe">2</strong></span>
+                    <span class="map-hud-chip is-risk">CẢNH BÁO &gt;10 <strong id="hud-risk">2</strong></span>
+                    <span class="map-hud-chip">TRẠM NƯỚC SẠCH <strong id="hud-stations">2</strong></span>
+                </div>
+                <div class="map-hud-group">
+                    <span class="map-hud-chip">ASENSE · SPATIAL DATA COMMAND</span>
+                </div>
+            </div>
+
+            <aside class="map-panel" aria-label="Bộ lọc và dữ liệu">
+                <div style="margin-bottom:.75rem">
+                    <h1 style="font-size:1.15rem;font-weight:400;letter-spacing:.06em;margin-bottom:.25rem">Bản Đồ Chất Lượng Nước Giếng</h1>
+                    <p style="font-size:.82rem;color:var(--muted);line-height:1.5">Xem các giếng đã đo nồng độ Asen và những điểm cấp nước sạch gần bạn.</p>
+                </div>
+                <div id="mode" class="mode-badge" role="status">Đang tải dữ liệu…</div>
+
+                <section aria-labelledby="h-filter">
+                    <h2 id="h-filter">Hiển thị</h2>
+                    <input id="q" type="search" placeholder="Tìm theo tên điểm" aria-label="Tìm theo tên điểm" autocomplete="off">
+                    <ul class="legend" id="legend"></ul>
+                    <span class="hint">Ngưỡng tham chiếu của WHO cho Asen trong nước uống: 10 µg/L.</span>
+                    <ul class="plist" id="plist" aria-label="Danh sách điểm đang hiển thị"></ul>
+                    <div class="btn-row">
+                        <button id="fit" type="button" class="btn-outline btn-sm">Vừa khung các điểm</button>
+                    </div>
+                </section>
+
+                <section aria-labelledby="h-form">
+                    <h2 id="h-form">Thêm điểm đo</h2>
+                    <form id="point-form" novalidate>
+                        <div class="form-group">
+                            <label for="p-type">Loại điểm</label>
+                            <select id="p-type">
+                                <option value="well">Giếng (có số liệu đo)</option>
+                                <option value="station">Điểm cấp nước sạch</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="p-name">Tên điểm</label>
+                            <input id="p-name" type="text" maxlength="120" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="p-lat">Vĩ độ</label>
+                                <input id="p-lat" type="number" min="-90" max="90" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="p-lng">Kinh độ</label>
+                                <input id="p-lng" type="number" min="-180" max="180" step="any">
+                            </div>
+                        </div>
+                        <div class="pick-row">
+                            <button id="pick" type="button" class="btn-outline btn-sm">Chọn trên bản đồ</button>
+                            <button id="geo" type="button" class="btn-outline btn-sm">Vị trí của tôi</button>
+                        </div>
+
+                        <div id="measure" style="margin-top:.9rem">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="p-as">Asen (µg/L)</label>
+                                    <input id="p-as" type="number" min="0" step="any">
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-fe">Sắt (mg/L)</label>
+                                    <input id="p-fe" type="number" min="0" step="any">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="p-method">Phương pháp đo</label>
+                                <select id="p-method">
+                                    <option value="">Không rõ</option>
+                                    <option value="lab">Phòng thí nghiệm</option>
+                                    <option value="ai">ASENSE AI (ảnh kit)</option>
+                                    <option value="kit">Kit so màu bằng mắt</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="p-date">Ngày</label>
+                            <input id="p-date" type="date">
+                        </div>
+                        <div class="form-group">
+                            <label for="p-note">Ghi chú</label>
+                            <textarea id="p-note" maxlength="500"></textarea>
+                        </div>
+
+                        <div class="btn-row">
+                            <button id="p-save" type="submit" class="btn-solid btn-sm">Lưu điểm</button>
+                            <button id="p-reset" type="button" class="btn-outline btn-sm">Xoá nội dung</button>
+                        </div>
+                        <p id="form-msg" class="form-msg" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+
+                <section aria-labelledby="h-data">
+                    <h2 id="h-data">Cập nhật dữ liệu</h2>
+                    <div class="btn-row" style="margin-top:0">
+                        <button id="import-btn" type="button" class="btn-outline btn-sm">Nhập từ file</button>
+                        <button id="export-csv" type="button" class="btn-outline btn-sm">Xuất CSV</button>
+                        <button id="export-json" type="button" class="btn-outline btn-sm">Xuất JSON</button>
+                        <button id="reset-demo" type="button" class="btn-outline btn-sm">Dữ liệu mẫu</button>
+                    </div>
+                    <input id="import-file" type="file" accept=".json,.csv,application/json,text/csv" hidden>
+                    <span class="hint">File CSV cần dòng tiêu đề: id, type, name, lat, lng, as_ppb, fe_mgl, method, date, note. type là well hoặc station; method là lab, ai hoặc kit. Dòng nào trùng id sẽ được cập nhật, các dòng còn lại được thêm mới.</span>
+                    <p id="data-msg" class="form-msg" role="status" aria-live="polite"></p>
+                </section>
+            </aside>
+
+            <div id="map" role="application" aria-label="Bản đồ giếng và điểm cấp nước sạch"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+    (() => {
+        "use strict";
+
+        /* ------------------------------------------------------------------
+           Nguồn dữ liệu
+           - Nếu backend trả lời được GET /wells  -> chế độ "server" (dùng chung).
+           - Nếu không                           -> chế độ "local" (lưu trong trình duyệt).
+
+           Backend cần có (JSON; mỗi điểm: id, type, name, lat, lng, as_ppb,
+           fe_mgl, method, date, note):
+             GET    /wells             -> [điểm, ...]
+             POST   /wells             -> tạo điểm mới, trả về điểm kèm id
+             PUT    /wells/{id}        -> cập nhật, trả về điểm
+             DELETE /wells/{id}
+             POST   /wells/bulk        -> body: [điểm, ...]; trùng id thì cập nhật, còn lại thì thêm
+           ------------------------------------------------------------------ */
+        const API = window.ASENSE_API_BASE || "";
+        const LS_KEY = "asense:map:points:v1";
+        const PENDING_KEY = "asense:pending"; // do check.html ghi
+
+        const uiText = (text) => document.documentElement.lang === "en"
+            ? window.ASENSE_EN?.[text] || text
+            : text;
+
+        // Ngưỡng Asen (µg/L) để tô màu giếng. Chỉnh tại đây nếu cần.
+        const AS_WARN = 10;  // theo khuyến nghị của WHO
+        const AS_HIGH = 50;
+
+        const LEVELS = {
+            green:   { label: `Giếng ≤ ${AS_WARN} µg/L`,                color: "#35d07f" },
+            amber:   { label: `Giếng ${AS_WARN} – ${AS_HIGH} µg/L`,     color: "#ffb020" },
+            red:     { label: `Giếng > ${AS_HIGH} µg/L`,                color: "#ff5a4f" },
+            unknown: { label: "Giếng chưa có số liệu Asen",             color: "#8a9aa3" },
+            station: { label: "Điểm cấp nước sạch",                     color: "#2fd0e0" },
+        };
+        const METHODS = { lab: "Phòng thí nghiệm", ai: "ASENSE AI (ảnh kit)", kit: "Kit so màu bằng mắt" };
+        const COLS = ["id", "type", "name", "lat", "lng", "as_ppb", "fe_mgl", "method", "date", "note"];
+
+        // Dữ liệu minh họa, thay bằng số liệu thật qua "Nhập từ file" hoặc form thêm điểm
+        const SEED = [
+            { id: "demo-1", type: "well",    name: "Giếng mẫu 1", lat: 10.46, lng: 105.635, as_ppb: 4,  fe_mgl: 1.2, method: "lab", date: "2026-09-10", note: "Dữ liệu minh họa" },
+            { id: "demo-2", type: "well",    name: "Giếng mẫu 2", lat: 10.80, lng: 105.24,  as_ppb: 62, fe_mgl: 0.4, method: "lab", date: "2026-09-12", note: "Dữ liệu minh họa" },
+            { id: "demo-3", type: "well",    name: "Giếng mẫu 3", lat: 10.37, lng: 105.43,  as_ppb: 23, fe_mgl: 2.1, method: "ai",  date: "2026-09-15", note: "Dữ liệu minh họa" },
+            { id: "demo-4", type: "well",    name: "Giếng mẫu 4", lat: 10.25, lng: 105.97,  as_ppb: 8,  fe_mgl: 0.9, method: "kit", date: "2026-09-18", note: "Dữ liệu minh họa" },
+            { id: "demo-5", type: "well",    name: "Giếng mẫu 5", lat: 10.03, lng: 105.78,  as_ppb: null, fe_mgl: null, method: "", date: "", note: "Dữ liệu minh họa: chưa đo" },
+            { id: "demo-6", type: "station", name: "Điểm nước sạch mẫu 1", lat: 10.41, lng: 105.56, as_ppb: null, fe_mgl: null, method: "", date: "", note: "Dữ liệu minh họa" },
+            { id: "demo-7", type: "station", name: "Điểm nước sạch mẫu 2", lat: 10.12, lng: 105.88, as_ppb: null, fe_mgl: null, method: "", date: "", note: "Dữ liệu minh họa" },
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const el = (tag, props = {}, ...kids) => {
+            const n = Object.assign(document.createElement(tag), props);
+            n.append(...kids.filter((k) => k != null && k !== false));
+            return n;
+        };
+
+        if (typeof L === "undefined") {
+            $("map").textContent = "Không tải được thư viện bản đồ. Hãy kiểm tra kết nối mạng rồi tải lại trang.";
+            $("mode").textContent = "Không có bản đồ";
+            return;
+        }
+
+        /* ---------- Chuẩn hóa dữ liệu ---------- */
+        const num = (v) => {
+            if (v == null || v === "") return null;
+            const n = Number(String(v).trim().replace(",", "."));
+            return Number.isFinite(n) ? n : null;
+        };
+        const nonneg = (v) => { const n = num(v); return n != null && n >= 0 ? n : null; };
+        const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+        const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+        const fmtDate = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split("-").reverse().join("/") : "");
+
+        // Dữ liệu đến từ file nhập hoặc máy chủ nên luôn được làm sạch trước khi dùng
+        function clean(r) {
+            if (!r || typeof r !== "object") return null;
+            const lat = num(r.lat), lng = num(r.lng);
+            if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+            const id = r.id != null && String(r.id).trim() !== "" ? String(r.id).trim() : uid();
+            const type = r.type === "station" ? "station" : "well";
+            return {
+                id, type,
+                name: String(r.name || "Điểm chưa đặt tên").trim().slice(0, 120),
+                lat, lng,
+                as_ppb: type === "well" ? nonneg(r.as_ppb) : null,
+                fe_mgl: type === "well" ? nonneg(r.fe_mgl) : null,
+                method: type === "well" && Object.hasOwn(METHODS, r.method) ? r.method : "",
+                date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : "",
+                note: String(r.note || "").slice(0, 500),
+            };
+        }
+
+        function levelOf(p) {
+            if (p.type === "station") return "station";
+            if (p.as_ppb == null) return "unknown";
+            return p.as_ppb > AS_HIGH ? "red" : p.as_ppb > AS_WARN ? "amber" : "green";
+        }
+
+        /* ---------- Lưu trữ ---------- */
+        let mode = "local";
+        let points = [];
+
+        const loadLocal = () => {
+            try {
+                const raw = localStorage.getItem(LS_KEY);
+                if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr.map(clean).filter(Boolean); }
+            } catch { /* dữ liệu hỏng: dùng dữ liệu mẫu */ }
+            return SEED.map(clean);
+        };
+        const saveLocal = () => {
+            try { localStorage.setItem(LS_KEY, JSON.stringify(points)); }
+            catch { setMsg("data-msg", "Không lưu được vào trình duyệt (bộ nhớ đầy hoặc bị chặn).", "err"); }
+        };
+
+        async function api(method, path, body) {
+            let res;
+            try {
+                res = await fetch(API + path, {
+                    method,
+                    headers: body ? { "Content-Type": "application/json" } : undefined,
+                    body: body ? JSON.stringify(body) : undefined,
+                });
+            }             catch {
+                throw new Error(navigator.onLine
+                    ? "Mất kết nối tới máy chủ."
+                    : "Bạn đang ngoại tuyến. Gửi hoặc đồng bộ điểm đo cần kết nối Internet.");
+            }
+            if (!res.ok) {
+                let d = null;
+                try { d = await res.json(); } catch { /* không phải JSON */ }
+                throw new Error(typeof d?.detail === "string" ? d.detail : `Máy chủ báo lỗi (${res.status}).`);
+            }
+            if (res.status === 204) return null;
+            try { return await res.json(); } catch { return null; }
+        }
+
+        async function fetchPoints() {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 4000);
+            try {
+                const res = await fetch(API + "/wells", { signal: ctl.signal });
+                if (!res.ok) throw new Error("bad status");
+                const data = await res.json();
+                if (!Array.isArray(data)) throw new Error("bad body");
+                return data.map(clean).filter(Boolean);
+            } finally { clearTimeout(timer); }
+        }
+
+        function upsert(p) {
+            const i = points.findIndex((x) => x.id === p.id);
+            if (i >= 0) points.splice(i, 1, p); else points.push(p);
+        }
+
+        async function savePoint(p, isEdit) {
+            if (mode === "server") {
+                const saved = clean(await api(isEdit ? "PUT" : "POST", isEdit ? `/wells/${encodeURIComponent(p.id)}` : "/wells", isEdit ? p : { ...p, id: undefined }));
+                if (!saved) throw new Error("Máy chủ trả về dữ liệu không hợp lệ.");
+                upsert(saved);
+                return saved;
+            }
+            upsert(p); saveLocal();
+            return p;
+        }
+
+        async function deletePoint(id) {
+            if (mode === "server") await api("DELETE", `/wells/${encodeURIComponent(id)}`);
+            points = points.filter((p) => p.id !== id);
+            if (mode === "local") saveLocal();
+        }
+
+        async function importPoints(list) {
+            if (mode === "server") { await api("POST", "/wells/bulk", list); points = await fetchPoints(); return; }
+            list.forEach(upsert); saveLocal();
+        }
+
+        /* ---------- Bản đồ ---------- */
+        const map = L.map("map").setView([10.0, 105.8], 8);
+        const tileStatus = document.createElement("div");
+        tileStatus.className = "map-tile-status";
+        tileStatus.setAttribute("role", "status");
+        tileStatus.setAttribute("aria-live", "polite");
+        tileStatus.textContent = "Không tải được bản đồ nền. Kiểm tra kết nối Internet; các điểm đo vẫn được hiển thị.";
+        tileStatus.hidden = true;
+        map.getContainer().append(tileStatus);
+        const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+        let osmTilesLoaded = false;
+        osmTiles.on("tileload", () => {
+            osmTilesLoaded = true;
+            tileStatus.hidden = true;
+            clearTimeout(fallbackTimer);
+        });
+        const fallbackTimer = setTimeout(() => {
+            if (osmTilesLoaded) return;
+            map.removeLayer(osmTiles);
+            const fallbackTiles = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+            }).addTo(map);
+            let fallbackTilesLoaded = false;
+            fallbackTiles.on("tileload", () => {
+                fallbackTilesLoaded = true;
+                tileStatus.hidden = true;
+            });
+            setTimeout(() => {
+                if (!fallbackTilesLoaded) tileStatus.hidden = false;
+            }, 8000);
+        }, 3500);
+        const layer = L.layerGroup().addTo(map);
+        const markers = new Map();
+        const resizeMap = () => requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+        window.addEventListener("resize", resizeMap, { passive: true });
+        window.addEventListener("orientationchange", resizeMap, { passive: true });
+        window.addEventListener("pageshow", resizeMap);
+        if ("ResizeObserver" in window) new ResizeObserver(resizeMap).observe($("map"));
+
+        function makeMarker(p) {
+            const lv = levelOf(p);
+            const m = p.type === "station"
+                ? L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "pin-station", html: "<span></span>", iconSize: [18, 18] }), title: p.name })
+                : L.circleMarker([p.lat, p.lng], { radius: 9, color: "#06090c", weight: 2, fillColor: LEVELS[lv].color, fillOpacity: 0.95, bubblingMouseEvents: false });
+            m.bindPopup(() => popupFor(p), { maxWidth: 300 });
+            return m;
+        }
+
+        function popupFor(p) {
+            const grid = el("dl", { className: "pop-grid" });
+            const row = (k, v) => { if (v) grid.append(el("dt", { textContent: k }), el("dd", { textContent: v })); };
+            if (p.type === "well") {
+                row("Asen", p.as_ppb != null ? `${p.as_ppb} µg/L` : "");
+                row("Sắt", p.fe_mgl != null ? `${p.fe_mgl} mg/L` : "");
+                row("Phương pháp", METHODS[p.method] || "");
+            }
+            row("Ngày", fmtDate(p.date));
+            row("Toạ độ", `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`);
+
+            const edit = el("button", { type: "button", className: "btn-outline btn-sm", textContent: "Sửa" });
+            const del = el("button", { type: "button", className: "btn-outline btn-sm", textContent: "Xoá" });
+            edit.addEventListener("click", () => { map.closePopup(); startEdit(p.id); });
+            del.addEventListener("click", () => removeWithConfirm(p));
+
+            return el("div", {},
+                el("div", { className: "pop-title", textContent: p.name }),
+                el("span", { className: "pop-badge", textContent: LEVELS[levelOf(p)].label }),
+                grid,
+                p.note ? el("div", { className: "pop-note", textContent: p.note }) : null,
+                el("div", { className: "pop-actions" }, edit, del),
+            );
+        }
+
+        /* ---------- Bộ lọc, chú giải, danh sách ---------- */
+        const filters = {};
+        for (const [key, lv] of Object.entries(LEVELS)) {
+            const cb = el("input", { type: "checkbox", checked: true });
+            cb.addEventListener("change", render);
+            const dot = el("span", { className: "dot" + (key === "station" ? " sq" : "") });
+            dot.style.background = lv.color;
+            const n = el("span", { className: "n", textContent: "0" });
+            $("legend").append(el("li", {}, el("label", {}, cb, dot, lv.label, n)));
+            filters[key] = { cb, n };
+        }
+        $("q").addEventListener("input", render);
+
+        const isVisible = (p) => {
+            const q = $("q").value.trim().toLowerCase();
+            return filters[levelOf(p)].cb.checked && (!q || p.name.toLowerCase().includes(q));
+        };
+
+        function render() {
+            layer.clearLayers(); markers.clear();
+            const counts = Object.fromEntries(Object.keys(LEVELS).map((k) => [k, 0]));
+            const shown = [];
+            for (const p of points) {
+                counts[levelOf(p)]++;
+                if (!isVisible(p)) continue;
+                const m = makeMarker(p);
+                layer.addLayer(m); markers.set(p.id, m); shown.push(p);
+            }
+            for (const [k, { n }] of Object.entries(filters)) n.textContent = counts[k];
+            renderList(shown);
+        }
+
+        function renderList(shown) {
+            const ul = $("plist");
+            if (!shown.length) {
+                ul.replaceChildren(el("li", { className: "empty", textContent: points.length ? "Không có điểm nào khớp bộ lọc." : "Chưa có dữ liệu. Thêm điểm đo hoặc nhập từ file." }));
+                return;
+            }
+            ul.replaceChildren(...[...shown].sort((a, b) => a.name.localeCompare(b.name, "vi")).map((p) => {
+                const dot = el("span", { className: "dot" });
+                dot.style.background = LEVELS[levelOf(p)].color;
+                const meta = p.type === "well" && p.as_ppb != null ? `${p.as_ppb} µg/L` : "";
+                const btn = el("button", { type: "button" }, dot, p.name, el("span", { className: "meta", textContent: meta }));
+                btn.addEventListener("click", () => focusPoint(p.id));
+                return el("li", {}, btn);
+            }));
+        }
+
+        function focusPoint(id) {
+            const m = markers.get(id);
+            if (!m) return;
+            map.setView(m.getLatLng(), Math.max(map.getZoom(), 13));
+            m.openPopup();
+            if (matchMedia("(max-width:860px)").matches) $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function fit() {
+            const ll = points.filter(isVisible).map((p) => [p.lat, p.lng]);
+            if (ll.length) map.fitBounds(ll, { padding: [40, 40], maxZoom: 12 });
+        }
+        $("fit").addEventListener("click", fit);
+
+        /* ---------- Form thêm / sửa ---------- */
+        let editingId = null, picking = false, draft = null;
+
+        function setMsg(id, text, kind) {
+            const m = $(id);
+            m.className = "form-msg" + (kind ? " " + kind : "");
+            m.textContent = text;
+        }
+
+        const fillLatLng = (ll) => { $("p-lat").value = ll.lat.toFixed(5); $("p-lng").value = ll.lng.toFixed(5); };
+
+        function setDraft(ll, fill = true) {
+            if (!draft) {
+                draft = L.marker(ll, { draggable: true, zIndexOffset: 1000, title: "Kéo để chỉnh vị trí", icon: L.divIcon({ className: "pin-draft", iconSize: [22, 22] }) }).addTo(map);
+                draft.on("dragend", () => fillLatLng(draft.getLatLng()));
+            } else draft.setLatLng(ll);
+            if (fill) fillLatLng(L.latLng(ll));
+        }
+        function clearDraft() { if (draft) { draft.remove(); draft = null; } }
+
+        function setPicking(on) {
+            picking = on;
+            $("map").classList.toggle("picking", on);
+            $("pick").textContent = on ? "Bấm lên bản đồ…" : "Chọn trên bản đồ";
+            if (on) {
+                setMsg("form-msg", "Bấm vào vị trí trên bản đồ. Sau đó có thể kéo ghim để chỉnh lại.");
+                if (matchMedia("(max-width:860px)").matches) $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+        $("pick").addEventListener("click", () => setPicking(!picking));
+        map.on("click", (e) => {
+            if (!picking) return;
+            setDraft(e.latlng); setPicking(false); setMsg("form-msg", "");
+        });
+
+        function syncDraftFromFields() {
+            const lat = num($("p-lat").value), lng = num($("p-lng").value);
+            if (lat != null && lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) setDraft([lat, lng], false);
+        }
+        $("p-lat").addEventListener("change", syncDraftFromFields);
+        $("p-lng").addEventListener("change", syncDraftFromFields);
+
+        $("geo").addEventListener("click", () => {
+            if (!navigator.geolocation) return setMsg("form-msg", "Trình duyệt không hỗ trợ định vị.", "err");
+            setMsg("form-msg", "Đang lấy vị trí…");
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+                    setDraft(ll); map.setView(ll, 15); setMsg("form-msg", "");
+                },
+                () => setMsg("form-msg", "Không lấy được vị trí. Hãy cho phép truy cập vị trí (cần HTTPS hoặc localhost), hoặc chọn trực tiếp trên bản đồ.", "err"),
+                { enableHighAccuracy: true, timeout: 10000 },
+            );
+        });
+
+        $("p-type").addEventListener("change", () => { $("measure").hidden = $("p-type").value === "station"; });
+
+        function resetForm() {
+            editingId = null;
+            $("point-form").dataset.draftDisabled = "false";
+            $("point-form").reset();
+            $("p-date").value = today();
+            $("measure").hidden = false;
+            $("h-form").textContent = "Thêm điểm đo";
+            $("p-save").textContent = "Lưu điểm";
+            $("p-reset").textContent = "Xoá nội dung";
+            setPicking(false); clearDraft();
+        }
+        $("p-reset").addEventListener("click", () => {
+            resetForm();
+            window.asenseFormDrafts?.clear($("point-form"));
+            setMsg("form-msg", "");
+        });
+
+        function startEdit(id) {
+            const p = points.find((x) => x.id === id);
+            if (!p) return;
+            resetForm();
+            editingId = id;
+            $("point-form").dataset.draftDisabled = "true";
+            window.asenseFormDrafts?.clear($("point-form"));
+            $("p-type").value = p.type;
+            $("measure").hidden = p.type === "station";
+            $("p-name").value = p.name;
+            $("p-lat").value = p.lat; $("p-lng").value = p.lng;
+            $("p-as").value = p.as_ppb ?? ""; $("p-fe").value = p.fe_mgl ?? "";
+            $("p-method").value = p.method;
+            $("p-date").value = p.date; $("p-note").value = p.note;
+            $("h-form").textContent = "Sửa điểm đo";
+            $("p-save").textContent = "Lưu thay đổi";
+            $("p-reset").textContent = "Huỷ sửa";
+            setMsg("form-msg", "");
+            setDraft([p.lat, p.lng], false);
+            $("point-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        $("point-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const type = $("p-type").value;
+            const name = $("p-name").value.trim();
+            const lat = num($("p-lat").value), lng = num($("p-lng").value);
+            const asRaw = $("p-as").value.trim(), feRaw = $("p-fe").value.trim();
+            if (!name) return setMsg("form-msg", "Nhập tên điểm.", "err");
+            if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return setMsg("form-msg", "Chọn vị trí trên bản đồ hoặc nhập vĩ độ và kinh độ hợp lệ.", "err");
+            if (type === "well" && ((asRaw !== "" && nonneg(asRaw) == null) || (feRaw !== "" && nonneg(feRaw) == null))) return setMsg("form-msg", "Nồng độ phải là số không âm.", "err");
+
+            const isEdit = editingId != null;
+            const p = {
+                id: isEdit ? editingId : uid(), type, name, lat, lng,
+                as_ppb: type === "well" ? nonneg(asRaw) : null,
+                fe_mgl: type === "well" ? nonneg(feRaw) : null,
+                method: type === "well" ? $("p-method").value : "",
+                date: $("p-date").value,
+                note: $("p-note").value.trim(),
+            };
+
+            $("p-save").disabled = true;
+            setMsg("form-msg", "Đang lưu…");
+            try {
+                const saved = await savePoint(p, isEdit);
+                resetForm(); render();
+                window.asenseFormDrafts?.clear($("point-form"));
+                setMsg("form-msg", isEdit ? "Đã cập nhật điểm." : "Đã thêm điểm.", "ok");
+                map.setView([saved.lat, saved.lng], Math.max(map.getZoom(), 12));
+                markers.get(saved.id)?.openPopup();
+            } catch (err) { setMsg("form-msg", err.message, "err"); }
+            finally { $("p-save").disabled = false; }
+        });
+
+        async function removeWithConfirm(p) {
+            const prompt = uiText('Xoá điểm "{name}" khỏi bản đồ?').replace("{name}", uiText(p.name));
+            if (!confirm(prompt)) return;
+            try {
+                await deletePoint(p.id);
+                if (editingId === p.id) resetForm();
+                render();
+                setMsg("data-msg", "Đã xoá điểm.", "ok");
+            } catch (err) { setMsg("data-msg", err.message, "err"); }
+        }
+
+        /* ---------- Xuất / nhập ---------- */
+        function download(name, text, type) {
+            const url = URL.createObjectURL(new Blob([text], { type }));
+            const a = el("a", { href: url, download: name });
+            document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function toCSV(list) {
+            const cell = (k, v) => {
+                let s = v == null ? "" : String(v);
+                if (["id", "name", "note"].includes(k) && /^[=+\-@]/.test(s)) s = "'" + s; // tránh công thức khi mở bằng Excel
+                return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+            };
+            return [COLS.join(","), ...list.map((p) => COLS.map((k) => cell(k, p[k])).join(","))].join("\r\n");
+        }
+
+        function parseCSV(text) {
+            text = text.replace(/^\uFEFF/, "");
+            const first = text.split(/\r?\n/, 1)[0] || "";
+            const delim = first.includes(";") && !first.includes(",") ? ";" : ","; // Excel một số máy dùng dấu ;
+            const rows = []; let row = [], cur = "", quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (quoted) {
+                    if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else quoted = false; }
+                    else cur += c;
+                } else if (c === '"') quoted = true;
+                else if (c === delim) { row.push(cur); cur = ""; }
+                else if (c === "\n" || c === "\r") {
+                    if (c === "\r" && text[i + 1] === "\n") i++;
+                    row.push(cur); cur = ""; rows.push(row); row = [];
+                } else cur += c;
+            }
+            if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+            const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+            return rows
+                .filter((r) => r.some((c) => c.trim() !== ""))
+                .map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+        }
+
+        $("export-csv").addEventListener("click", () => download("asense-ban-do.csv", "\uFEFF" + toCSV(points), "text/csv;charset=utf-8"));
+        $("export-json").addEventListener("click", () => download("asense-ban-do.json", JSON.stringify(points, null, 2), "application/json"));
+
+        $("import-btn").addEventListener("click", () => $("import-file").click());
+        $("import-file").addEventListener("change", async (e) => {
+            const f = e.target.files[0];
+            e.target.value = "";
+            if (!f) return;
+            if (f.size > 2 * 1024 * 1024) return setMsg("data-msg", "File quá lớn (tối đa 2 MB).", "err");
+            setMsg("data-msg", "Đang nhập…");
+            try {
+                const text = await f.text();
+                let rows;
+                if (/\.csv$/i.test(f.name)) rows = parseCSV(text);
+                else { const d = JSON.parse(text); rows = Array.isArray(d) ? d : d?.points; }
+                if (!Array.isArray(rows)) throw new Error("Không đọc được danh sách điểm trong file.");
+                if (rows.length > 5000) throw new Error("File có quá nhiều điểm (tối đa 5000).");
+                const good = rows.map(clean).filter(Boolean);
+                if (!good.length) throw new Error("Không có dòng hợp lệ. Mỗi điểm cần có lat và lng.");
+                await importPoints(good);
+                render(); fit();
+                const skipped = rows.length - good.length;
+                setMsg("data-msg", `Đã nhập ${good.length} điểm${skipped ? `, bỏ qua ${skipped} dòng không hợp lệ` : ""}.`, "ok");
+            } catch (err) {
+                setMsg("data-msg", err instanceof SyntaxError ? "File JSON không hợp lệ." : err.message, "err");
+            }
+        });
+
+        $("reset-demo").addEventListener("click", () => {
+            if (!confirm(uiText("Thay toàn bộ dữ liệu lưu trong trình duyệt này bằng dữ liệu mẫu?"))) return;
+            points = SEED.map(clean); saveLocal();
+            resetForm(); render(); fit();
+            setMsg("data-msg", "Đã khôi phục dữ liệu mẫu.", "ok");
+        });
+
+        /* ---------- Nhận kết quả từ trang Kiểm tra ---------- */
+        function applyPending() {
+            try {
+                const raw = localStorage.getItem(PENDING_KEY);
+                if (!raw) return;
+                localStorage.removeItem(PENDING_KEY);
+                const d = JSON.parse(raw);
+                if (!d || Date.now() - d.ts > 60 * 60 * 1000) return;
+                $("p-type").value = "well";
+                $("p-as").value = nonneg(d.as_ppb) ?? "";
+                $("p-fe").value = nonneg(d.fe_mgl) ?? "";
+                $("p-method").value = "ai";
+                setMsg("form-msg", "Đã điền kết quả từ trang Kiểm tra. Đặt tên, chọn vị trí giếng trên bản đồ rồi lưu điểm.");
+                $("point-form").scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch { /* bỏ qua dữ liệu hỏng */ }
+        }
+
+        /* ---------- Khởi động ---------- */
+        (async () => {
+            try { points = await fetchPoints(); mode = "server"; }
+            catch { points = loadLocal(); mode = "local"; }
+            $("mode").className = "mode-badge " + mode;
+            $("mode").textContent = mode === "server" ? "Dữ liệu dùng chung từ máy chủ" : "Chế độ cục bộ: dữ liệu chỉ lưu trong trình duyệt này";
+            $("reset-demo").hidden = mode === "server";
+            resetForm();
+            window.asenseFormDrafts?.restore($("point-form"));
+            $("measure").hidden = $("p-type").value === "station";
+            syncDraftFromFields();
+            render(); fit(); applyPending(); resizeMap();
+        })();
+    })();
+    </script>
+</body>
+</html>

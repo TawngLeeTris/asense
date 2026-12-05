@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/support/chat", "destination": "/api/aisense" },
+    { "source": "/explain", "destination": "/api/aisense" },
+    { "source": "/css/:file*", "destination": "/:file*" },
+    { "source": "/script/:file*", "destination": "/:file*" },
+    { "source": "/img/:file*", "destination": "/:file*" },
+    { "source": "/models/:file*", "destination": "/public/models/:file*" },
+    { "source": "/html/:file*", "destination": "/:file*" }
+  ]
+}

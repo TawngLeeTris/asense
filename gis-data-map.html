@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản đồ dữ liệu GIS - ASENSE</title>
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body class="goal-detail-page goal-workbench-page">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li><a href="about.html" class="active">Về chúng tôi</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="wb-main">
+        <section class="wb-stage" aria-label="Trạm quan trắc mặt cắt địa chất 3D">
+            <!-- Full-Viewport Center 3D Geological Cross-Section Canvas -->
+            <div id="strata-3d-canvas" class="wb-3d-canvas" aria-label="Bấm trực tiếp vào từng tầng đất 3D để tách lớp và phân tích"></div>
+
+            <!-- Floating Top-Left Title & Quote HUD -->
+            <div class="wb-hud-header">
+                <span class="goal-detail-kicker">MỤC TIÊU 02 · TRẠM QUAN TRẮC ĐỊA TẦNG 3D</span>
+                <h1>Bản đồ dữ liệu GIS</h1>
+                <p class="wb-quote">“Một giếng nước nhiễm Asen không bao giờ là câu chuyện riêng của một hộ — đó là tín hiệu từ cả tầng địa chất.”</p>
+            </div>
+
+            <!-- Floating Left Depth Rail Selector -->
+            <nav class="wb-depth-rail" aria-label="Chọn độ sâu tầng địa chất">
+                <button type="button" class="wb-depth-btn is-active" data-strata-callout="0" aria-pressed="true">
+                    <span class="wb-dot is-top"></span>
+                    <div><small>0 – 10m</small><strong>Phù sa mặt</strong></div>
+                </button>
+                <button type="button" class="wb-depth-btn" data-strata-callout="1" aria-pressed="false">
+                    <span class="wb-dot is-mid"></span>
+                    <div><small>15 – 45m</small><strong>Trầm tích Holocen</strong></div>
+                </button>
+                <button type="button" class="wb-depth-btn" data-strata-callout="2" aria-pressed="false">
+                    <span class="wb-dot is-deep"></span>
+                    <div><small>&gt; 60m</small><strong>Mạch nước sâu</strong></div>
+                </button>
+                <button type="button" class="wb-explode-btn" id="strata-explode-btn" aria-pressed="true">Tách lớp 3D</button>
+            </nav>
+
+            <!-- Floating Right Glassmorphic Layer Inspector HUD -->
+            <aside class="wb-hud-inspector" id="wb-inspector" aria-live="polite">
+                <figure class="wb-inspector-photo">
+                    <img data-wb-img src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=800&q=80" alt="Minh họa địa tầng vùng sông nước">
+                    <span class="wb-depth-tag" data-wb-depth>ĐỘ SÂU 0 – 10M</span>
+                </figure>
+                <div class="wb-inspector-body">
+                    <span class="goal-detail-kicker" data-wb-kicker>TẦNG 01 · HOUSEHOLD TELEMETRY</span>
+                    <h2 data-wb-title>Phù sa mặt &amp; Điểm đo hộ gia đình</h2>
+                    <p data-wb-desc>Ghi nhận trực tiếp nồng độ Asen, Sắt, phương pháp đo (AI/Lab/Kit) và tọa độ GPS từng giếng trên bản đồ cộng đồng ĐBSCL.</p>
+
+                    <div class="wb-mini-chart">
+                        <div class="cost-bar-row">
+                            <div class="cost-bar-label"><span>Mức độ rủi ro Asen tầng này</span><strong data-wb-risk-label>Thấp · 18%</strong></div>
+                            <div class="cost-bar-track"><div class="cost-bar-fill" data-wb-risk-bar style="width:18%"></div></div>
+                        </div>
+                        <div class="wb-stats-row">
+                            <div><strong data-wb-stat1>GPS ±5m</strong><span>Độ chính xác định vị</span></div>
+                            <div><strong data-wb-stat2>CSV / JSON</strong><span>Đồng bộ dữ liệu mở</span></div>
+                        </div>
+                    </div>
+
+                    <div class="wb-actions">
+                        <a class="btn-solid btn-sm" href="map.html">Mở Bản đồ GIS</a>
+                        <a class="btn-outline btn-sm" href="about.html">Quay lại</a>
+                    </div>
+                </div>
+            </aside>
+
+            <span class="wb-orbit-hint">BẤM TRỰC TIẾP LÊN TỪNG TẦNG ĐẤT 3D HOẶC KÉO ĐỂ XOAY</span>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script type="module" src="/script/asense-strata-3d.js"></script>
+</body>
+</html>

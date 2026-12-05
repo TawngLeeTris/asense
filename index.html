@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#06090c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASENSE">
+    <title>Trang chủ - ASENSE</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/icon-192.png">
+    <link rel="icon" type="image/png" href="/img/logo.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/asense-3d.css">
+    <script>try{var d=document.documentElement,t=localStorage.getItem("asense-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");d.dataset.theme=t;d.lang=localStorage.getItem("asense-lang")==="en"?"en":"vi"}catch(e){}</script>
+</head>
+<body class="home-scrolly">
+    <div id="home-3d-stage" aria-hidden="true"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="ASENSE - Trang chủ">
+                <img class="logo-dark" src="/img/logo.png" alt="">
+                <img class="logo-light" src="/img/logo-light.png" alt="">
+                <span>SENSE</span>
+            </a>
+            <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">&#9776;</button>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Trang chủ</a></li>
+                <li><a href="check.html">ASENSOR</a></li>
+                <li><a href="map.html">Bản đồ</a></li>
+                <li><a href="#aisense" data-aisense-open>AISENSE</a></li>
+                <li><a href="about.html">Về chúng tôi</a></li>
+                <li class="tools">
+                    <button type="button" class="tool-btn" data-theme-toggle aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.25A8.5 8.5 0 0 1 8.75 3.8 8.6 8.6 0 1 0 20.2 15.25Z"/></svg></button>
+                    <button type="button" class="tool-btn" data-language-toggle aria-label="Chuyển ngôn ngữ" title="Chuyển ngôn ngữ"></button>
+                </li>
+                <li><a href="login.html" class="btn-login">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <nav class="home-chapter-rail" aria-label="Điều hướng chương">
+        <a href="#ch-hero" class="is-active" data-chapter-dot="0" title="Khởi đầu">01</a>
+        <a href="#ch-sensor" data-chapter-dot="1" title="ASENSOR">02</a>
+        <a href="#ch-map" data-chapter-dot="2" title="Bản đồ GIS">03</a>
+        <a href="#ch-community" data-chapter-dot="3" title="AISENSE & Cộng đồng">04</a>
+    </nav>
+
+    <main class="home-chapters">
+        <!-- Chapter 01: Hero & Liquid Water Droplet -->
+        <section class="home-chapter" id="ch-hero" aria-labelledby="dashboard-title">
+            <div class="home-chapter-wrap">
+                <div class="home-chapter-card">
+                    <span class="home-chapter-kicker">01 / ASENSE · THEO DÕI NGUỒN NƯỚC</span>
+                    <h1 id="dashboard-title">Nguồn nước an toàn bắt đầu từ một lần kiểm tra.</h1>
+                    <p>Chụp bộ kit thử để nhận phân tích, hoặc cuộn xuống để khám phá hệ sinh thái giám sát chất lượng nước thông minh.</p>
+                    <a class="dashboard-camera" href="check.html#camera">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        <span><strong>Chụp ảnh kit thử</strong><small>Mở camera và chuyển thẳng đến phần kiểm tra</small></span>
+                        <svg class="dashboard-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 02: Morphs to Optical Sensor Crystal -> ASENSOR -->
+        <section class="home-chapter home-chapter-right" id="ch-sensor" aria-labelledby="ch-sensor-title">
+            <div class="home-chapter-wrap">
+                <div class="home-chapter-card">
+                    <span class="home-chapter-kicker">02 / ASENSOR · PHÂN TÍCH QUANG HỌC AI</span>
+                    <h2 id="ch-sensor-title">Đọc chuẩn nồng độ Asen &amp; Sắt chỉ qua một bức ảnh.</h2>
+                    <p>Giọt nước biến hóa thành tinh thể cảm biến quang học: ASENSOR khử nhiễu ánh sáng bằng Thẻ chuẩn màu và suy diễn xác suất Bayes để thay thế sai số đọc bằng mắt thường.</p>
+                    <div class="home-chapter-actions">
+                        <a class="btn-solid" href="check.html">Mở ASENSOR</a>
+                        <a class="btn-outline" href="personalized-treatment.html">Cách cá nhân hóa lọc nước</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 03: Morphs to Geodesic Spatial Globe -> Map -->
+        <section class="home-chapter" id="ch-map" aria-labelledby="ch-map-title">
+            <div class="home-chapter-wrap">
+                <div class="home-chapter-card">
+                    <span class="home-chapter-kicker">03 / BẢN ĐỒ DỮ LIỆU GIS</span>
+                    <h2 id="ch-map-title">Kết nối từng giếng nước thành mạng lưới cảnh báo cộng đồng.</h2>
+                    <p>Tra cứu điểm đo Asen, nhận diện vùng nguy cơ tại Đồng bằng Sông Cửu Long và tìm trạm cấp nước sạch gần gia đình bạn nhất theo thời gian thực.</p>
+                    <div class="home-chapter-actions">
+                        <a class="btn-solid" href="map.html">Khám phá Bản đồ</a>
+                        <a class="btn-outline" href="gis-data-map.html">Tìm hiểu dữ liệu GIS</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 04: Morphs to Harmonic Community Beacon -> AISENSE, About & Privacy -->
+        <section class="home-chapter home-chapter-center" id="ch-community" aria-labelledby="tools-title">
+            <div class="home-chapter-wrap">
+                <div class="home-chapter-card">
+                    <span class="home-chapter-kicker">04 / HỆ SINH THÁI &amp; QUYỀN RIÊNG TƯ</span>
+                    <h2 id="tools-title">Bạn muốn làm gì tiếp theo?</h2>
+                    <p>Trò chuyện cùng Trợ lý AI AISENSE để được giải đáp mọi thắc mắc về xử lý nước giếng, hoặc tìm hiểu sâu hơn về đội ngũ và kiến trúc khoa học phía sau dự án.</p>
+
+                    <div class="home-community-grid">
+                        <a class="dashboard-tile" href="#aisense" data-aisense-open>
+                            <span class="dashboard-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="5"/></svg></span>
+                            <strong>Trợ lý AISENSE</strong>
+                            <span>Hỏi đáp về nguồn nước</span>
+                        </a>
+                        <a class="dashboard-tile" href="about.html">
+                            <span class="dashboard-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
+                            <strong>Về chúng tôi</strong>
+                            <span>Tìm hiểu dự án ASENSE</span>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-permissions" aria-label="Quyền riêng tư">
+                        <span class="dashboard-permission-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        <p><strong>Quyền riêng tư của bạn</strong><br>Camera chỉ mở khi bạn chọn chụp ảnh. Vị trí GPS chỉ được dùng nếu bạn chủ động bấm “Lấy vị trí hiện tại”.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-report">
+                <p>Bạn có những ý kiến mang tính xây dựng trang web?</p>
+                <a class="btn" href="report.html">Gửi báo cáo</a>
+            </div>
+            <div class="footer-info">
+                <p><strong>Hệ thống Giám sát &amp; Quản lý Môi trường Nước</strong></p>
+                <p>Địa chỉ: Trường Đại học Bách khoa - ĐHQG TP.HCM | Email: contact@asense.vn</p>
+                <p>&copy; 2026 ASENSE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/script/i18n-en.js" defer></script>
+    <script src="/script/i18n.js" defer></script>
+    <script src="/script/script.js" defer></script>
+    <script src="/script/auth.js" defer></script>
+    <script src="/script/pwa.js" defer></script>
+    <script src="/script/asense-ui.js" defer></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script type="module" src="/script/asense-home-3d.js"></script>
+</body>
+</html>
