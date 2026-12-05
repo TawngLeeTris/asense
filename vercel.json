@@ -1,5 +1,7 @@
 {
   "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     { "source": "/support/chat", "destination": "/api/aisense" },
     { "source": "/explain", "destination": "/api/aisense" },

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "build": "node --check server.mjs && node --check api/aisense.js && node --check api/config.js && node --check i18n.js && node --check i18n-en.js && node --check auth.js && node --check script.js"
+    "build": "node scripts/build-dist.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
