@@ -6148,13 +6148,6 @@ html.is-standalone-app .asense-curtain {
   display: none !important;
 }
 
-/* Keep Desktop web browser clean: show Install App Pop-up on mobile browsers (<= 768px) */
-@media (min-width: 769px) {
-  .pwa-install-popup {
-    display: none !important;
-  }
-}
-
 @media (max-width: 768px) {
   /* Native iOS momentum scrolling & GPU compositing */
   html.is-standalone-app.platform-ios,
