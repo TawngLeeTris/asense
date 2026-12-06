@@ -10,6 +10,10 @@
   const detectedStandalone = window.matchMedia("(display-mode: standalone)").matches
     || navigator.standalone === true;
   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const isEmbeddedTab = new URLSearchParams(window.location.search).get("embed_tab") === "1";
+  if (isEmbeddedTab) {
+    document.documentElement.classList.add("is-embedded-tab");
+  }
   const reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => reducedMotionMQ.matches;
 
@@ -195,24 +199,91 @@
   }
 
   let activePlatform = resolvePlatform();
-  let activeAppMode = resolveAppMode();
+  let activeAppMode = isEmbeddedTab ? true : resolveAppMode();
   let installPrompt = null;
   let popupEl = null;
   let offlineBar = null;
   let syncIOSBubbleLayout = null;
   let booted = false;
 
+  // Keep-Alive Tab Shell state (preserves DOM, Leaflet Map, forms & scroll across tab switches)
+  const hostPageName = (() => {
+    const seg = (window.location.pathname || "/").split("/").filter(Boolean).pop() || "index.html";
+    return seg.toLowerCase();
+  })();
+  let activeTabPage = hostPageName;
+  let keepAliveHost = null;
+  const keepAliveFrames = new Map();
+
+  function broadcastToKeepAlive(payload) {
+    keepAliveFrames.forEach((frame) => {
+      try { frame.contentWindow?.postMessage({ type: "asense:sync", ...payload }, window.location.origin); } catch {}
+    });
+  }
+
+  function switchKeepAliveTab(targetHref) {
+    if (!activeAppMode || isEmbeddedTab) return false;
+    const targetPage = (targetHref || "index.html").split("#")[0].split("?")[0].toLowerCase() || "index.html";
+    activeTabPage = targetPage;
+
+    if (targetPage === hostPageName) {
+      keepAliveFrames.forEach((f) => f.classList.remove("is-tab-visible"));
+      if (appHeaderEl) {
+        const isMap = hostPageName === "map.html";
+        appHeaderEl.classList.toggle("is-compact-page", isMap);
+      }
+      syncAppHeaderContent();
+      return true;
+    }
+
+    if (!keepAliveHost) {
+      keepAliveHost = document.createElement("div");
+      keepAliveHost.className = "pwa-keepalive-host";
+      document.body.append(keepAliveHost);
+    }
+
+    let frame = keepAliveFrames.get(targetPage);
+    if (!frame) {
+      frame = document.createElement("iframe");
+      frame.className = "pwa-keepalive-frame";
+      frame.dataset.tabPage = targetPage;
+      frame.setAttribute("title", targetPage);
+      const url = new URL(targetHref, window.location.href);
+      url.searchParams.set("embed_tab", "1");
+      url.searchParams.set("app", "1");
+      url.searchParams.set("platform", activePlatform);
+      frame.src = url.toString();
+      keepAliveHost.append(frame);
+      keepAliveFrames.set(targetPage, frame);
+    }
+
+    keepAliveFrames.forEach((f, key) => {
+      f.classList.toggle("is-tab-visible", key === targetPage);
+    });
+    if (appHeaderEl) {
+      appHeaderEl.classList.toggle("is-compact-page", targetPage === "map.html");
+    }
+    syncAppHeaderContent();
+    return true;
+  }
+
   function unmountStandaloneChrome() {
     document.querySelector(".app-bottom-nav")?.remove();
     document.getElementById("asense-app-header")?.remove();
     document.getElementById("asense-ios-large-title")?.remove();
+    if (keepAliveHost) {
+      keepAliveHost.remove();
+      keepAliveHost = null;
+      keepAliveFrames.clear();
+      activeTabPage = hostPageName;
+    }
     appHeaderEl = null;
     largeTitleEl = null;
     syncIOSBubbleLayout = null;
   }
 
   function syncStandaloneChrome() {
-    if (!booted) return;
+    if (!booted || isEmbeddedTab) return;
     if (activeAppMode) {
       mountBottomNav();
       initNativeAppHeader();
@@ -244,6 +315,7 @@
     }
     syncStandaloneChrome();
     renderInstallPopup();
+    broadcastToKeepAlive({ platform: activePlatform });
     if (syncIOSBubbleLayout) {
       requestAnimationFrame(() => syncIOSBubbleLayout(true));
     }
@@ -414,19 +486,15 @@
         return inner / tabs.length;
       };
 
-      let isPressingBubble = false;
       const bubbleSpring = createSpring({
         initial: 0,
-        response: 0.34,
-        dampingRatio: 0.88,
+        response: 0.32,
+        dampingRatio: 0.90,
         precision: 0.12,
-        onUpdate(x, velocity) {
+        onUpdate(x) {
           if (activePlatform !== "ios") return;
-          const stretch = prefersReducedMotion() ? 0 : Math.min(0.085, Math.abs(velocity) * 0.000045);
-          const pressScale = isPressingBubble && !prefersReducedMotion() ? 0.96 : 1;
-          const sx = (1 + stretch) * pressScale;
-          const sy = (1 - stretch * 0.45) * pressScale;
-          glassBubble.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          // Pure GPU translate3d ONLY — zero scale/box-shadow/blur rasterization churn on WebKit!
+          glassBubble.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
         },
       });
 
@@ -463,10 +531,11 @@
           if (fromSwipe) link.click();
           return;
         }
-        if (tab.active) return;
 
-        // Instant 0ms tab navigation inside Standalone App (no black curtain, no artificial delay)
-        if (fromSwipe) {
+        // Instant 0ms Keep-Alive Tab Switching inside Standalone App (zero re-mount!)
+        if (switchKeepAliveTab(tab.href)) return;
+
+        if (fromSwipe && !tab.active) {
           window.location.href = link.href;
         }
       };
@@ -487,7 +556,6 @@
         // Immediate pointer-down spring preview on iOS
         link.addEventListener("pointerdown", () => {
           if (activePlatform !== "ios") return;
-          isPressingBubble = true;
           moveBubbleToIdx(idx);
         }, { passive: true });
 
@@ -502,6 +570,10 @@
           } else {
             setVisualActive(idx);
           }
+          if (!tab.aisense && activeAppMode && !isEmbeddedTab) {
+            e.preventDefault();
+            switchKeepAliveTab(tab.href);
+          }
         });
 
         links.push(link);
@@ -515,7 +587,6 @@
       nav.addEventListener("pointerdown", (e) => {
         if (activePlatform !== "ios" || !activeAppMode) return;
         if (e.button !== 0 && e.pointerType === "mouse") return;
-        isPressingBubble = true;
         scrubState = {
           pointerId: e.pointerId,
           startX: e.clientX,
@@ -554,7 +625,6 @@
         const wasDragging = scrubState.dragging;
         const pointerId = scrubState.pointerId;
         scrubState = null;
-        isPressingBubble = false;
         nav.classList.remove("is-scrubbing");
         try {
           if (nav.hasPointerCapture(pointerId)) nav.releasePointerCapture(pointerId);
@@ -600,8 +670,8 @@
       }
     }
 
-    // Local Dev/Test Toolbar (ONLY visible on localhost / 127.0.0.1)
-    if (isLocal && !document.getElementById("dev-platform-switcher")) {
+    // Local Dev/Test Toolbar (ONLY visible on localhost / 127.0.0.1, never inside embedded Keep-Alive panes)
+    if (isLocal && !isEmbeddedTab && !document.getElementById("dev-platform-switcher")) {
       const sw = document.createElement("div");
       sw.id = "dev-platform-switcher";
       sw.className = "dev-platform-switcher";
@@ -764,7 +834,7 @@
   function syncAppHeaderContent() {
     if (!appHeaderEl) return;
     const en = document.documentElement.lang === "en";
-    const page = currentPageName();
+    const page = activeTabPage || currentPageName();
     const entry = SCREEN_TITLES[page] || SCREEN_TITLES["index.html"];
     const titleText = en ? entry.en : entry.vi;
 
@@ -818,6 +888,9 @@
     });
     header.querySelector("[data-app-theme]")?.addEventListener("click", () => {
       document.querySelector("header [data-theme-toggle]")?.click();
+      window.setTimeout(() => {
+        broadcastToKeepAlive({ theme: document.documentElement.dataset.theme || "dark" });
+      }, 20);
     });
 
     // iOS Large Title banner (only on scrollable pages, not full-screen Map)
@@ -848,6 +921,24 @@
 
   function bootPWA() {
     booted = true;
+    if (isEmbeddedTab) {
+      initPointerFeedback();
+      window.addEventListener("message", (ev) => {
+        if (ev.origin !== window.location.origin || !ev.data || ev.data.type !== "asense:sync") return;
+        if (ev.data.platform && ev.data.platform !== activePlatform) {
+          activePlatform = ev.data.platform;
+          syncRootClasses();
+        }
+        if (ev.data.theme) {
+          document.documentElement.dataset.theme = ev.data.theme;
+        }
+        if (ev.data.lang && document.documentElement.lang !== ev.data.lang) {
+          document.querySelector("header [data-language-toggle]")?.click();
+        }
+      });
+      return;
+    }
+
     addAppNavigation();
     syncStandaloneChrome();
     initPointerFeedback();
@@ -895,6 +986,7 @@
     renderInstallPopup();
     updateOfflineBar();
     syncAppHeaderContent();
+    broadcastToKeepAlive({ lang: document.documentElement.lang || "vi" });
   });
 
   if (!window.isSecureContext || !("serviceWorker" in navigator)) {

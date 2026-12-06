@@ -5778,20 +5778,19 @@ html.is-standalone-app .app-bottom-nav {
     left: 50% !important;
     right: auto !important;
     transform: translate3d(-50%, 0, 0) !important;
+    will-change: transform;
+    contain: layout style;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
     width: calc(100% - 24px) !important;
     max-width: 440px !important;
     min-height: 62px !important;
     padding: 6px !important;
     border-radius: 999px !important;
-    background: rgba(14, 24, 32, 0.62) !important;
-    backdrop-filter: blur(18px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.30) !important;
-    box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.44),
-      0 2px 8px rgba(0, 0, 0, 0.24),
-      inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+    background: rgba(14, 24, 32, 0.72) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
     overflow: hidden;
   }
   html.platform-ios[data-theme="light"] .app-bottom-nav,
@@ -5822,19 +5821,20 @@ html.is-standalone-app .app-bottom-nav {
     z-index: 1;
     width: calc((100% - 12px) / 5);
     border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(47, 208, 224, 0.16) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.48),
-      0 4px 14px rgba(47, 208, 224, 0.20);
+    /* Pure translucent fill ONLY — ZERO nested backdrop-filter or animated box-shadow! */
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
     transform: translate3d(calc(var(--active-idx, 0) * 100%), 0, 0);
     will-change: transform;
     pointer-events: none;
   }
   html.platform-ios[data-theme="light"] .ios-glass-bubble {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(47, 208, 224, 0.14) 100%);
-    border: 1px solid rgba(11, 136, 152, 0.26);
-    box-shadow: 0 3px 10px rgba(8, 25, 36, 0.10);
+    background: rgba(11, 136, 152, 0.14);
+    border: 1px solid rgba(11, 136, 152, 0.22);
+    box-shadow: none !important;
   }
 
   html.platform-ios .app-bottom-nav svg {
@@ -5860,11 +5860,11 @@ html.is-standalone-app .app-bottom-nav {
     font-weight: 700;
   }
 
-  /* iOS Liquid Glass Draggable Map Bottom Sheet (1:1 Direct Manipulation + Spring) */
+  /* iOS Liquid Glass Draggable Map Bottom Sheet (60fps blur 16px, GPU translate3d) */
   html.platform-ios body.map-command-page .map-panel {
-    background: rgba(12, 22, 30, 0.78) !important;
-    backdrop-filter: blur(18px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+    background: rgba(12, 22, 30, 0.86) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.34) !important;
     border-radius: 26px 26px 0 0 !important;
     box-shadow:
@@ -6064,12 +6064,12 @@ html.platform-ios .tool-btn.ios-pressed {
   transition-timing-function: ease-out !important;
 }
 
-/* iOS Liquid Glass Install Pop-up + Crystallization Entry (60fps blur 18px) */
+/* iOS Liquid Glass Install Pop-up (Pure GPU opacity + translate3d, ZERO filter: blur anim) */
 html.platform-ios .pwa-install-popup {
-  background: rgba(14, 24, 32, 0.70);
-  backdrop-filter: blur(18px) saturate(185%);
-  -webkit-backdrop-filter: blur(18px) saturate(185%);
-  transform: translateZ(0);
+  background: rgba(14, 24, 32, 0.78);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  transform: translate3d(0, 0, 0);
   border: 1px solid rgba(255, 255, 255, 0.30);
   box-shadow:
     0 18px 46px rgba(0, 0, 0, 0.48),
@@ -6095,12 +6095,10 @@ html.platform-ios .pwa-install-popup * {
 @keyframes iosCrystallizeIn {
   0% {
     opacity: 0;
-    filter: blur(10px);
-    transform: translate3d(0, 14px, 0) scale(0.94);
+    transform: translate3d(0, 12px, 0) scale(0.96);
   }
   100% {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
@@ -6232,10 +6230,11 @@ html.is-standalone-app .asense-curtain {
     border-bottom: 1px solid transparent;
   }
   html.is-standalone-app.platform-ios .native-app-header.is-scrolled,
+  html.is-standalone-app.platform-ios .native-app-header.is-compact-page,
   html.is-standalone-app.platform-ios body.map-command-page .native-app-header {
-    background: rgba(10, 18, 24, 0.72);
-    backdrop-filter: blur(18px) saturate(185%);
-    -webkit-backdrop-filter: blur(18px) saturate(185%);
+    background: rgba(10, 18, 24, 0.78);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
   html.is-standalone-app.platform-ios[data-theme="light"] .native-app-header.is-scrolled,
@@ -6261,6 +6260,7 @@ html.is-standalone-app .asense-curtain {
     white-space: nowrap;
   }
   html.is-standalone-app.platform-ios .native-app-header.is-scrolled .app-header-title,
+  html.is-standalone-app.platform-ios .native-app-header.is-compact-page .app-header-title,
   html.is-standalone-app.platform-ios body.map-command-page .native-app-header .app-header-title {
     opacity: 1;
   }
@@ -6367,4 +6367,87 @@ html.is-standalone-app .asense-curtain {
   html.is-standalone-app body.map-command-page .dev-platform-switcher {
     top: calc(110px + env(safe-area-inset-top, 0px));
   }
+}
+
+/* ============================================================================
+ * WEBKIT / iOS PRO-MOTION GPU DE-LOADING & 0ms KEEP-ALIVE TAB SHELL
+ * ========================================================================== */
+
+/* Eliminate SVG noise & content-card backdrop-filter on ALL platform-ios views */
+html.platform-ios .asense-grain {
+  display: none !important;
+}
+html.platform-ios .card,
+html.platform-ios .goal-detail-hero,
+html.platform-ios .goal-detail-card,
+html.platform-ios .goal-detail-metric,
+html.platform-ios .goal-detail-insights,
+html.platform-ios .map-hud-topbar,
+html.platform-ios .home-chapter-card,
+html.platform-ios .asensor-step-card,
+html.platform-ios body.about-page .stats-chart,
+html.platform-ios body.about-page .stat-card,
+html.platform-ios body.about-page .goal,
+html.platform-ios body.about-page .tech-tile,
+html.platform-ios body.about-page .tech-detail,
+html.platform-ios body.about-page .member,
+html.platform-ios body.about-page .team-hub,
+html.platform-ios body.app-dashboard .dashboard-welcome,
+html.platform-ios body.app-dashboard .dashboard-tile,
+html.platform-ios body.app-dashboard .dashboard-permissions {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep-Alive Tab Shell (0ms instant tab switching without DOM/Map re-mount) */
+.pwa-keepalive-host {
+  position: fixed;
+  inset: 0;
+  z-index: 840;
+  pointer-events: none;
+  contain: strict;
+}
+.pwa-keepalive-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg, #06090c);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+  will-change: opacity, transform;
+}
+.pwa-keepalive-frame.is-tab-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Ensure outer Standalone App chrome always sits above Keep-Alive panes */
+html.is-standalone-app .app-bottom-nav {
+  z-index: 920 !important;
+}
+html.is-standalone-app .native-app-header {
+  z-index: 910 !important;
+}
+
+/* Embedded Keep-Alive pane: hide duplicate chrome, keep only content & bottom clearance */
+html.is-embedded-tab > body > header,
+html.is-embedded-tab .native-app-header,
+html.is-embedded-tab .app-bottom-nav,
+html.is-embedded-tab #dev-platform-switcher,
+html.is-embedded-tab #asense-install-popup,
+html.is-embedded-tab #asense-curtain {
+  display: none !important;
+}
+html.is-embedded-tab.platform-ios body:not(.map-command-page) {
+  padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html.is-embedded-tab.platform-android body:not(.map-command-page) {
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
 }
