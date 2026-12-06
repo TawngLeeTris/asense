@@ -6294,21 +6294,9 @@ html.is-standalone-app .asense-curtain {
     opacity: 1;
   }
 
-  /* iOS Large Title Banner (smoothly collapses into top glass bar on scroll) */
-  html.is-standalone-app.platform-ios .ios-large-title-bar {
-    display: block !important;
-    padding: calc(52px + env(safe-area-inset-top, 0px)) 1.15rem 0.55rem;
-    will-change: opacity, transform;
-  }
-  html.is-standalone-app.platform-ios .ios-large-title-text {
-    font-size: 1.85rem;
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: var(--ink, #eef3f5);
-  }
+  /* Clean top spacing for iOS Standalone App content (no duplicate white ASENSE banner) */
   html.is-standalone-app.platform-ios body:not(.map-command-page) main {
-    padding-top: 0 !important;
+    padding-top: calc(52px + env(safe-area-inset-top, 0px)) !important;
   }
   html.is-standalone-app.platform-ios body.map-command-page main.map-page {
     padding-top: calc(48px + env(safe-area-inset-top, 0px)) !important;
@@ -6370,7 +6358,13 @@ html.is-standalone-app .asense-curtain {
     height: 56px;
     justify-content: space-between;
   }
-  html.is-standalone-app.platform-android .native-app-header .app-brand-word {
+  html.is-standalone-app.platform-android .native-app-header.is-home-tab .app-brand-word {
+    display: inline;
+  }
+  html.is-standalone-app.platform-android .native-app-header:not(.is-home-tab) .app-brand-word {
+    display: none;
+  }
+  html.is-standalone-app.platform-android .native-app-header.is-home-tab .app-header-title {
     display: none;
   }
   html.is-standalone-app.platform-android .native-app-header .app-header-title {

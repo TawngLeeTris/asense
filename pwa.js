@@ -7,6 +7,9 @@
 
   const detectedIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const detectedAndroid = /Android/i.test(navigator.userAgent);
+  const detectedWindows = /Win/i.test(navigator.platform || navigator.userAgent);
+  const detectedDesktop = !detectedIOS && !detectedAndroid && !/Mobile|Tablet|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   const detectedStandalone = window.matchMedia("(display-mode: standalone)").matches
     || navigator.standalone === true;
   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -214,6 +217,20 @@
   let activeTabPage = hostPageName;
   let keepAliveHost = null;
   const keepAliveFrames = new Map();
+  let activateBottomNavTabByPage = null;
+  const TAB_PAGES = new Set(["index.html", "map.html", "check.html", "about.html"]);
+
+  function normalizePageName(href) {
+    if (!href) return "";
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return "";
+      const seg = (url.pathname || "/").split("/").filter(Boolean).pop() || "index.html";
+      return seg.toLowerCase();
+    } catch {
+      return "";
+    }
+  }
 
   function broadcastToKeepAlive(payload) {
     keepAliveFrames.forEach((frame) => {
@@ -223,14 +240,19 @@
 
   function switchKeepAliveTab(targetHref) {
     if (!activeAppMode || isEmbeddedTab) return false;
-    const targetPage = (targetHref || "index.html").split("#")[0].split("?")[0].toLowerCase() || "index.html";
+    const targetPage = normalizePageName(targetHref) || "index.html";
+    if (!TAB_PAGES.has(targetPage)) return false;
     activeTabPage = targetPage;
+
+    if (activateBottomNavTabByPage) {
+      activateBottomNavTabByPage(targetPage);
+    }
 
     if (targetPage === hostPageName) {
       keepAliveFrames.forEach((f) => f.classList.remove("is-tab-visible"));
       if (appHeaderEl) {
-        const isMap = hostPageName === "map.html";
-        appHeaderEl.classList.toggle("is-compact-page", isMap);
+        appHeaderEl.classList.toggle("is-compact-page", hostPageName === "map.html");
+        appHeaderEl.classList.toggle("is-home-tab", hostPageName === "index.html");
       }
       syncAppHeaderContent();
       return true;
@@ -248,7 +270,7 @@
       frame.className = "pwa-keepalive-frame";
       frame.dataset.tabPage = targetPage;
       frame.setAttribute("title", targetPage);
-      const url = new URL(targetHref, window.location.href);
+      const url = new URL(targetPage, window.location.origin + "/");
       url.searchParams.set("embed_tab", "1");
       url.searchParams.set("app", "1");
       url.searchParams.set("platform", activePlatform);
@@ -262,6 +284,7 @@
     });
     if (appHeaderEl) {
       appHeaderEl.classList.toggle("is-compact-page", targetPage === "map.html");
+      appHeaderEl.classList.toggle("is-home-tab", targetPage === "index.html");
     }
     syncAppHeaderContent();
     return true;
@@ -521,6 +544,12 @@
         }
       };
 
+      activateBottomNavTabByPage = (pageName) => {
+        const idx = tabs.findIndex((t) => t.href.toLowerCase() === pageName);
+        if (idx === -1) return;
+        moveBubbleToIdx(idx);
+      };
+
       let suppressNextClick = false;
       const navigateToTab = (idx, fromSwipe = false) => {
         const tab = tabs[idx];
@@ -714,6 +743,8 @@
 
     const en = document.documentElement.lang === "en";
     const isIOSView = activePlatform === "ios";
+    const isDesktopView = detectedDesktop && !isIOSView && !new URLSearchParams(window.location.search).get("platform");
+    const isWindowsView = isDesktopView && detectedWindows;
     const wasHidden = popupEl.hidden;
     popupEl.hidden = false;
     if (wasHidden && isIOSView && !prefersReducedMotion()) {
@@ -747,16 +778,28 @@
         </div>
       `;
     } else {
-      const hint = installPrompt
-        ? (en ? "Install directly to your home screen for instant 1-tap well checks." : "Cài trực tiếp lên màn hình chính để đo nước giếng nhanh chỉ với 1 chạm.")
-        : (en ? "Install ASENSE to your home screen, or open browser menu (⋮) → Install app." : "Cài ASENSE lên màn hình chính để dùng mượt như app (hoặc bấm menu ⋮ → Cài đặt ứng dụng).");
+      const subtitle = isWindowsView
+        ? (en ? "ASENSE Desktop App for Windows" : "Ứng dụng ASENSE cho máy tính Windows")
+        : isDesktopView
+          ? (en ? "ASENSE Desktop App" : "Ứng dụng ASENSE cho máy tính")
+          : (en ? "Fast 60fps Android Material 3 App" : "Bản App Android siêu nhẹ, mở nhanh ngoài thực địa");
+
+      const hint = isWindowsView
+        ? (installPrompt
+          ? (en ? "Install ASENSE directly on Windows for 1-click desktop launch." : "Cài trực tiếp ASENSE lên máy tính Windows để mở nhanh chỉ với 1 chạm.")
+          : (en ? "Install ASENSE on Windows via the Install icon in your browser address bar (Chrome / Edge)." : "Cài ASENSE lên máy tính Windows bằng biểu tượng Cài đặt trên thanh địa chỉ Chrome / Edge."))
+        : isDesktopView
+          ? (en ? "Install ASENSE on your computer for fast, full-screen access." : "Cài ASENSE lên máy tính để mở nhanh toàn màn hình như phần mềm.")
+          : (installPrompt
+            ? (en ? "Install directly to your home screen for instant 1-tap well checks." : "Cài trực tiếp lên màn hình chính để đo nước giếng nhanh chỉ với 1 chạm.")
+            : (en ? "Install ASENSE to your home screen, or open browser menu (⋮) → Install app." : "Cài ASENSE lên màn hình chính để dùng mượt như app (hoặc bấm menu ⋮ → Cài đặt ứng dụng)."));
 
       popupEl.innerHTML = `
         <div class="pwa-pop-head">
           <img src="/img/icon-192.png" alt="" class="pwa-pop-icon">
           <div>
             <strong>${en ? "Install ASENSE App" : "Cài đặt ứng dụng ASENSE"}</strong>
-            <span>${en ? "Fast 60fps Android Material 3 App" : "Bản App siêu nhẹ, mở nhanh ngoài thực địa"}</span>
+            <span>${subtitle}</span>
           </div>
           <button type="button" class="pwa-pop-close" data-pwa-dismiss aria-label="${en ? "Close" : "Đóng"}">&times;</button>
         </div>
@@ -790,9 +833,13 @@
           const fb = popupEl.querySelector("[data-pwa-feedback]");
           if (fb) {
             fb.hidden = false;
-            fb.textContent = en
-              ? "Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”."
-              : "Hãy bấm biểu tượng menu (⋮) trên trình duyệt Chrome/Edge và chọn “Cài đặt ứng dụng”.";
+            fb.textContent = isDesktopView
+              ? (en
+                ? "Click the Install icon (⊕) on the right side of your Chrome/Edge address bar, or open menu (⋮) → Install ASENSE."
+                : "Hãy bấm biểu tượng Cài đặt (⊕) ở góc phải thanh địa chỉ Chrome/Edge, hoặc mở menu (⋮) → Cài đặt ASENSE.")
+              : (en
+                ? "Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”."
+                : "Hãy bấm biểu tượng menu (⋮) trên trình duyệt Chrome/Edge và chọn “Cài đặt ứng dụng”.");
           }
         }
       });
@@ -839,10 +886,11 @@
     const titleText = en ? entry.en : entry.vi;
 
     const inlineTitle = appHeaderEl.querySelector(".app-header-title");
-    if (inlineTitle) inlineTitle.textContent = titleText;
-    if (largeTitleEl) {
-      const h = largeTitleEl.querySelector(".ios-large-title-text");
-      if (h) h.textContent = titleText;
+    const isHomeTab = page === "index.html";
+    appHeaderEl.classList.toggle("is-home-tab", isHomeTab);
+    if (inlineTitle) {
+      inlineTitle.textContent = isHomeTab ? "" : titleText;
+      inlineTitle.hidden = isHomeTab;
     }
 
     const langBtn = appHeaderEl.querySelector("[data-app-lang]");
@@ -907,34 +955,61 @@
       }, 20);
     });
 
-    // iOS Large Title banner (only on scrollable pages, not full-screen Map)
-    const mainEl = document.querySelector("main");
-    if (mainEl && !document.body.classList.contains("map-command-page")) {
-      const lt = document.createElement("div");
-      lt.id = "asense-ios-large-title";
-      lt.className = "ios-large-title-bar";
-      lt.innerHTML = '<div class="ios-large-title-text">ASENSE</div>';
-      mainEl.prepend(lt);
-      largeTitleEl = lt;
-    }
-
     const onScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const scrolled = y > 18;
       header.classList.toggle("is-scrolled", scrolled);
-      if (largeTitleEl) {
-        const ratio = Math.min(1, Math.max(0, y / 44));
-        largeTitleEl.style.opacity = String((1 - ratio).toFixed(3));
-        largeTitleEl.style.transform = `translate3d(0, ${(-ratio * 10).toFixed(1)}px, 0)`;
-      }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     syncAppHeaderContent();
   }
 
+  /* ==========================================================================
+   * 5. GLOBAL KEEP-ALIVE IN-PAGE LINK SYNC (iOS & Android Standalone App)
+   *    Ensures clicking in-page CTAs like "Mở máy ảnh / Thử ngay" (check.html),
+   *    "Xem bản đồ" (map.html), etc. switches the Keep-Alive tab AND syncs the
+   *    Bottom Tab Bar active pill instead of replacing the Home host page!
+   * ======================================================================== */
+  function initKeepAliveLinkSync() {
+    document.addEventListener("click", (e) => {
+      if (!activeAppMode) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!(e.target instanceof Element)) return;
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      if (link.closest(".app-bottom-nav")) return;
+      if (link.hasAttribute("download") || link.target === "_blank" || link.hasAttribute("data-aisense-open")) return;
+
+      const rawHref = link.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) return;
+
+      const targetPage = normalizePageName(link.href);
+      if (!TAB_PAGES.has(targetPage)) return;
+
+      e.preventDefault();
+      if (isEmbeddedTab) {
+        try {
+          window.parent.postMessage({ type: "asense:navigate-tab", page: targetPage }, window.location.origin);
+        } catch {}
+      } else {
+        switchKeepAliveTab(targetPage);
+      }
+    });
+
+    if (!isEmbeddedTab) {
+      window.addEventListener("message", (ev) => {
+        if (ev.origin !== window.location.origin || !ev.data) return;
+        if (ev.data.type === "asense:navigate-tab" && ev.data.page) {
+          switchKeepAliveTab(ev.data.page);
+        }
+      });
+    }
+  }
+
   function bootPWA() {
     booted = true;
+    initKeepAliveLinkSync();
     if (isEmbeddedTab) {
       initPointerFeedback();
       window.addEventListener("message", (ev) => {
