@@ -151,9 +151,20 @@
     const nav = document.createElement("nav");
     nav.className = "app-bottom-nav";
     nav.setAttribute("aria-label", "Điều hướng di động");
-    tabs.forEach((tab) => {
+    const initialActiveIdx = Math.max(0, tabs.findIndex((t) => t.active));
+    nav.style.setProperty("--active-idx", String(initialActiveIdx));
+
+    // iOS Spring Sliding Liquid Glass Bubble behind the active tab
+    const glassBubble = document.createElement("span");
+    glassBubble.className = "ios-glass-bubble";
+    glassBubble.setAttribute("aria-hidden", "true");
+    nav.append(glassBubble);
+
+    const links = [];
+    tabs.forEach((tab, idx) => {
       const link = document.createElement("a");
       link.href = tab.href;
+      link.dataset.tabIdx = String(idx);
       if (tab.center) link.className = "is-center-fab";
       if (tab.aisense) link.setAttribute("data-aisense-open", "");
       if (tab.active) {
@@ -161,6 +172,11 @@
         link.setAttribute("aria-current", "page");
       }
       link.innerHTML = `<span class="nav-ico-wrap"><svg viewBox="0 0 24 24" aria-hidden="true">${tab.icon}</svg></span><span class="nav-lbl">${tab.label}</span>`;
+      link.addEventListener("click", () => {
+        nav.style.setProperty("--active-idx", String(idx));
+        links.forEach((l, i) => l.classList.toggle("is-active", i === idx));
+      });
+      links.push(link);
       nav.append(link);
     });
     document.body.append(nav);
