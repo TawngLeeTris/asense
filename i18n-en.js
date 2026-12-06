@@ -747,7 +747,9 @@ window.ASENSE_EN = {
  "Hãy đồng ý điều khoản trước khi gửi.": "Please agree to the terms before submitting.",
  "Đang xử lý qua AI Gemini…": "Processing with Gemini AI…",
  "Thành công! AI đã phân tích và gửi báo cáo về email của bạn.": "Success! AI has analyzed and sent the report to your email.",
- "Không thể gửi ý kiến. Vui lòng kiểm tra lại kết nối.": "Could not send feedback. Please check your connection."
+ "Không thể gửi ý kiến. Vui lòng kiểm tra lại kết nối.": "Could not send feedback. Please check your connection.",
+ "Hỏi AI": "Ask AI",
+ "Giới thiệu": "About"
 };
 window.ASENSE_EN_RULES = [
   [/^Máy chủ trả về phản hồi không hợp lệ \(HTTP (\d+)\)\.$/, "The server returned an invalid response (HTTP $1)."],
