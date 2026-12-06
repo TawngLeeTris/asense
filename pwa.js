@@ -868,6 +868,11 @@
     header.setAttribute("role", "banner");
     header.innerHTML = `
       <div class="app-header-bar">
+        <a href="index.html" class="app-header-brand" data-app-home aria-label="ASENSE - Trang chủ">
+          <img class="logo-dark" src="/img/logo.png" alt="">
+          <img class="logo-light" src="/img/logo-light.png" alt="">
+          <span class="app-brand-word">SENSE</span>
+        </a>
         <span class="app-header-title">ASENSE</span>
         <div class="app-header-actions">
           <button type="button" class="app-hdr-btn" data-app-lang>VI</button>
@@ -882,6 +887,15 @@
     `;
     document.body.prepend(header);
     appHeaderEl = header;
+
+    header.querySelector("[data-app-home]")?.addEventListener("click", (e) => {
+      if (activeAppMode && !isEmbeddedTab) {
+        e.preventDefault();
+        const firstTab = document.querySelector('.app-bottom-nav a[data-tab-idx="0"]');
+        if (firstTab) firstTab.click();
+        else switchKeepAliveTab("index.html");
+      }
+    });
 
     header.querySelector("[data-app-lang]")?.addEventListener("click", () => {
       document.querySelector("header [data-language-toggle]")?.click();
