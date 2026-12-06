@@ -826,8 +826,8 @@ html.is-standalone-app .nav-container{padding:.65rem 1.2rem}
 html.is-standalone-app .logo img{height:32px}
 html.is-standalone-app .dashboard{padding:6rem 1.15rem calc(10.5rem + env(safe-area-inset-bottom));min-height:100svh}
 html.is-standalone-app .dashboard-camera{
-  position:fixed;z-index:80;inset:auto 1rem calc(5.2rem + env(safe-area-inset-bottom));max-width:620px;
-  margin:0 auto;box-shadow:0 8px 26px rgba(0,0,0,.3)
+  position:relative;inset:auto;z-index:2;width:100%;max-width:620px;
+  margin:1.15rem 0 0;box-shadow:0 8px 26px rgba(0,0,0,.3)
 }
 html.is-standalone-app .app-bottom-nav{
   grid-template-columns:repeat(5,minmax(0,1fr));
@@ -841,5 +841,5 @@ html.is-standalone-app body.about-page{padding-bottom:calc(1.5rem + env(safe-are
   .dashboard-grid{gap:.65rem}
   .dashboard-tile{min-height:145px;padding:.9rem}
   html.is-standalone-app .dashboard{padding:5.6rem .85rem calc(10rem + env(safe-area-inset-bottom))}
-  html.is-standalone-app .dashboard-camera{inset-inline:.75rem}
+  html.is-standalone-app .dashboard-camera{inset-inline:auto}
 }
