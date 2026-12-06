@@ -5774,20 +5774,20 @@ html.is-installed-app .app-bottom-nav {
   html.is-installed-app.platform-ios .app-bottom-nav {
     left: 50% !important;
     right: auto !important;
-    transform: translateX(-50%) !important;
+    transform: translate3d(-50%, 0, 0) !important;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
     width: calc(100% - 24px) !important;
     max-width: 440px !important;
-    min-height: 64px !important;
+    min-height: 62px !important;
     padding: 6px !important;
     border-radius: 999px !important;
-    background: rgba(14, 24, 32, 0.58) !important;
-    backdrop-filter: blur(24px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+    background: rgba(14, 24, 32, 0.62) !important;
+    backdrop-filter: blur(18px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
     border: 1px solid rgba(255, 255, 255, 0.30) !important;
     box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.48),
-      0 2px 8px rgba(0, 0, 0, 0.28),
+      0 14px 36px rgba(0, 0, 0, 0.44),
+      0 2px 8px rgba(0, 0, 0, 0.24),
       inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
     overflow: hidden;
   }
@@ -5835,7 +5835,11 @@ html.is-installed-app .app-bottom-nav {
   }
 
   html.platform-ios .app-bottom-nav svg {
-    stroke-width: 1.65;
+    stroke-width: 1.6;
+  }
+  html.platform-ios .app-bottom-nav .nav-lbl {
+    font-size: 10px;
+    letter-spacing: 0.01em;
   }
   html.platform-ios .app-bottom-nav a {
     border-radius: 999px;
@@ -5855,9 +5859,9 @@ html.is-installed-app .app-bottom-nav {
 
   /* iOS Liquid Glass Draggable Map Bottom Sheet (1:1 Direct Manipulation + Spring) */
   html.platform-ios body.map-command-page .map-panel {
-    background: rgba(12, 22, 30, 0.76) !important;
-    backdrop-filter: blur(24px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+    background: rgba(12, 22, 30, 0.78) !important;
+    backdrop-filter: blur(18px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.34) !important;
     border-radius: 26px 26px 0 0 !important;
     box-shadow:
@@ -5989,9 +5993,9 @@ html.is-installed-app .app-bottom-nav {
     max-height: 66dvh !important;
     z-index: 800 !important;
   }
-  /* Material Fade-Through subtle entry on Mobile Android */
-  html.platform-android main {
-    animation: m3FadeThrough 0.24s ease-out;
+  /* Instant Material Fade-Through (150ms) on Mobile Android Standalone App */
+  html.is-installed-app.platform-android main {
+    animation: m3FadeThrough 0.15s cubic-bezier(0.2, 0, 0, 1);
   }
 }
 
@@ -6057,11 +6061,12 @@ html.platform-ios .tool-btn.ios-pressed {
   transition-timing-function: ease-out !important;
 }
 
-/* iOS Liquid Glass Install Pop-up + Crystallization Entry */
+/* iOS Liquid Glass Install Pop-up + Crystallization Entry (60fps blur 18px) */
 html.platform-ios .pwa-install-popup {
-  background: rgba(14, 24, 32, 0.66);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  background: rgba(14, 24, 32, 0.70);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  transform: translateZ(0);
   border: 1px solid rgba(255, 255, 255, 0.30);
   box-shadow:
     0 18px 46px rgba(0, 0, 0, 0.48),
@@ -6116,4 +6121,254 @@ html.platform-ios .pwa-install-popup * {
 @keyframes iosReducedFade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* ============================================================================
+ * STRICT BROWSER vs STANDALONE NATIVE APP ARCHITECTURE
+ * - Standalone App Mode: 0ms curtain removal, hides web <header>, activates
+ *   iOS Large Title Header (platform-ios) or Material 3 Top App Bar (platform-android)
+ * - Regular Browser Mode: keeps web <header>, Koenigsegg black curtain, and
+ *   shows mobile Install App Pop-up
+ * ========================================================================== */
+
+/* Completely hide black web transition curtain in Standalone App Mode */
+html.is-installed-app #asense-curtain,
+html.is-installed-app .asense-curtain {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Native App Header & iOS Large Title hidden in Browser Mode and Desktop (>= 769px) */
+.native-app-header,
+.ios-large-title-bar {
+  display: none !important;
+}
+
+/* Keep Desktop web browser clean: show Install App Pop-up on mobile browsers (<= 768px) */
+@media (min-width: 769px) {
+  .pwa-install-popup {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Native iOS momentum scrolling & GPU compositing */
+  html.is-installed-app.platform-ios,
+  html.is-installed-app.platform-ios body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+  }
+
+  /* Hide web Top Navbar in Standalone App Mode; replace with Native App Header */
+  html.is-installed-app > body > header {
+    display: none !important;
+  }
+
+  html.is-installed-app .native-app-header {
+    display: block !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 910;
+    padding-top: env(safe-area-inset-top, 0px);
+    transform: translateZ(0);
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  .native-app-header .app-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    position: relative;
+  }
+  .native-app-header .app-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    z-index: 2;
+  }
+  .native-app-header .app-hdr-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink, #eef3f5);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .native-app-header .app-hdr-btn.app-hdr-ico {
+    width: 34px;
+    padding: 0;
+  }
+  .native-app-header .app-hdr-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :root[data-theme="light"] .native-app-header .app-hdr-btn {
+    background: rgba(10, 30, 40, 0.05);
+    border-color: rgba(10, 30, 40, 0.14);
+    color: #10202a;
+  }
+
+  /* ------------------------------------------------------------------------
+   * iOS APP STORE FEEL (html.is-installed-app.platform-ios)
+   * ---------------------------------------------------------------------- */
+  html.is-installed-app.platform-ios .native-app-header {
+    background: transparent;
+    border-bottom: 1px solid transparent;
+  }
+  html.is-installed-app.platform-ios .native-app-header.is-scrolled,
+  html.is-installed-app.platform-ios body.map-command-page .native-app-header {
+    background: rgba(10, 18, 24, 0.72);
+    backdrop-filter: blur(18px) saturate(185%);
+    -webkit-backdrop-filter: blur(18px) saturate(185%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  html.is-installed-app.platform-ios[data-theme="light"] .native-app-header.is-scrolled,
+  html.is-installed-app.platform-ios[data-theme="light"] body.map-command-page .native-app-header {
+    background: rgba(246, 251, 253, 0.78);
+    border-bottom: 1px solid rgba(10, 30, 40, 0.10);
+  }
+  html.is-installed-app.platform-ios .native-app-header .app-header-bar {
+    height: 48px;
+    justify-content: flex-end;
+  }
+  html.is-installed-app.platform-ios .native-app-header .app-header-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink, #eef3f5);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  html.is-installed-app.platform-ios .native-app-header.is-scrolled .app-header-title,
+  html.is-installed-app.platform-ios body.map-command-page .native-app-header .app-header-title {
+    opacity: 1;
+  }
+
+  /* iOS Large Title Banner (smoothly collapses into top glass bar on scroll) */
+  html.is-installed-app.platform-ios .ios-large-title-bar {
+    display: block !important;
+    padding: calc(52px + env(safe-area-inset-top, 0px)) 1.15rem 0.55rem;
+    will-change: opacity, transform;
+  }
+  html.is-installed-app.platform-ios .ios-large-title-text {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink, #eef3f5);
+  }
+  html.is-installed-app.platform-ios body:not(.map-command-page) main {
+    padding-top: 0 !important;
+  }
+  html.is-installed-app.platform-ios body.map-command-page main.map-page {
+    padding-top: calc(48px + env(safe-area-inset-top, 0px)) !important;
+  }
+  html.is-installed-app.platform-ios body.map-command-page .map-command-shell {
+    height: calc(100dvh - 48px - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* iOS Grouped Cards (18px radius, GPU-composited, zero double-glass lag) */
+  html.is-installed-app.platform-ios .card,
+  html.is-installed-app.platform-ios .goal-detail-card,
+  html.is-installed-app.platform-ios .goal-detail-metric,
+  html.is-installed-app.platform-ios .asensor-step-card,
+  html.is-installed-app.platform-ios body.about-page .goal,
+  html.is-installed-app.platform-ios body.about-page .tech-tile,
+  html.is-installed-app.platform-ios body.about-page .stat-card {
+    border-radius: 18px !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(14, 24, 32, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    transform: translateZ(0);
+  }
+  html.is-installed-app.platform-ios[data-theme="light"] .card,
+  html.is-installed-app.platform-ios[data-theme="light"] .goal-detail-card,
+  html.is-installed-app.platform-ios[data-theme="light"] .goal-detail-metric,
+  html.is-installed-app.platform-ios[data-theme="light"] .asensor-step-card,
+  html.is-installed-app.platform-ios[data-theme="light"] body.about-page .goal,
+  html.is-installed-app.platform-ios[data-theme="light"] body.about-page .tech-tile,
+  html.is-installed-app.platform-ios[data-theme="light"] body.about-page .stat-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(10, 30, 40, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(8, 25, 36, 0.06) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+   * ANDROID MATERIAL DESIGN 3 NATIVE APP FEEL (html.is-installed-app.platform-android)
+   * ---------------------------------------------------------------------- */
+  html.is-installed-app.platform-android .native-app-header {
+    background: var(--bg, #06090c);
+    border-bottom: 1px solid transparent;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html.is-installed-app.platform-android .native-app-header.is-scrolled {
+    background: #101b22;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  }
+  html.is-installed-app.platform-android[data-theme="light"] .native-app-header {
+    background: #f4f8fa;
+  }
+  html.is-installed-app.platform-android[data-theme="light"] .native-app-header.is-scrolled {
+    background: #e6eff3;
+    border-bottom: 1px solid rgba(10, 30, 40, 0.08);
+    box-shadow: 0 2px 6px rgba(8, 25, 36, 0.08);
+  }
+  html.is-installed-app.platform-android .native-app-header .app-header-bar {
+    height: 56px;
+  }
+  html.is-installed-app.platform-android .native-app-header .app-header-title {
+    font-size: 1.18rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--ink, #eef3f5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html.is-installed-app.platform-android body:not(.map-command-page) main {
+    padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  }
+  html.is-installed-app.platform-android body.map-command-page main.map-page {
+    padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+  }
+  html.is-installed-app.platform-android body.map-command-page .map-command-shell {
+    height: calc(100dvh - 56px - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Keep local Dev Switcher neatly below the native App Header */
+  html.is-installed-app .dev-platform-switcher {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    right: 10px;
+  }
+  html.is-installed-app body.map-command-page .dev-platform-switcher {
+    top: calc(110px + env(safe-area-inset-top, 0px));
+  }
 }

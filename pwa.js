@@ -273,6 +273,7 @@
       "[data-studio-tab]",
       ".k-expand-trigger",
       ".tool-btn",
+      ".app-hdr-btn",
     ].join(", ");
 
     let pressedEl = null;
@@ -439,13 +440,11 @@
         }
       };
 
-      let navTimer = 0;
       let suppressNextClick = false;
       const navigateToTab = (idx, fromSwipe = false) => {
         const tab = tabs[idx];
         const link = links[idx];
         if (!tab || !link) return;
-        window.clearTimeout(navTimer);
 
         if (tab.aisense) {
           if (fromSwipe) link.click();
@@ -453,13 +452,8 @@
         }
         if (tab.active) return;
 
-        // Allow brief interruptible spring flight (~110ms) before cross-page navigation
-        // so rapid taps can catch and reverse the bubble mid-flight!
-        if (activePlatform === "ios" && !prefersReducedMotion()) {
-          navTimer = window.setTimeout(() => {
-            window.location.href = link.href;
-          }, 120);
-        } else if (fromSwipe) {
+        // Instant 0ms tab navigation inside Standalone App (no black curtain, no artificial delay)
+        if (fromSwipe) {
           window.location.href = link.href;
         }
       };
@@ -492,10 +486,6 @@
           }
           if (activePlatform === "ios") {
             moveBubbleToIdx(idx);
-            if (!tab.aisense && !tab.active && !prefersReducedMotion()) {
-              e.preventDefault();
-              navigateToTab(idx, false);
-            }
           } else {
             setVisualActive(idx);
           }
@@ -512,7 +502,6 @@
       nav.addEventListener("pointerdown", (e) => {
         if (activePlatform !== "ios" || !activeAppMode) return;
         if (e.button !== 0 && e.pointerType === "mouse") return;
-        window.clearTimeout(navTimer);
         isPressingBubble = true;
         scrubState = {
           pointerId: e.pointerId,
@@ -721,8 +710,116 @@
       : "Bạn đang ngoại tuyến. Trang đã lưu vẫn dùng được; phân tích và bản đồ cần Internet.";
   }
 
+  /* ==========================================================================
+   * 3B. NATIVE STANDALONE APP HEADER
+   *     - iOS: Large Title Navigation Header (collapses smoothly on scroll)
+   *     - Android: Material Design 3 Top App Bar (tonal elevation on scroll)
+   * ======================================================================== */
+  const SCREEN_TITLES = {
+    "index.html": { vi: "ASENSE", en: "ASENSE" },
+    "check.html": { vi: "ASENSOR", en: "ASENSOR" },
+    "map.html": { vi: "Bản đồ nước", en: "Water Map" },
+    "about.html": { vi: "Giới thiệu", en: "About Us" },
+    "profile.html": { vi: "Tài khoản", en: "Account" },
+    "login.html": { vi: "Đăng nhập", en: "Sign In" },
+    "register.html": { vi: "Đăng ký", en: "Sign Up" },
+    "report.html": { vi: "Gửi báo cáo", en: "Report" },
+    "personalized-treatment.html": { vi: "Mục tiêu 1", en: "Goal 1" },
+    "gis-data-map.html": { vi: "Mục tiêu 2", en: "Goal 2" },
+    "low-cost-product.html": { vi: "Mục tiêu 3", en: "Goal 3" },
+  };
+
+  let appHeaderEl = null;
+  let largeTitleEl = null;
+
+  function syncAppHeaderContent() {
+    if (!appHeaderEl) return;
+    const en = document.documentElement.lang === "en";
+    const page = currentPageName();
+    const entry = SCREEN_TITLES[page] || SCREEN_TITLES["index.html"];
+    const titleText = en ? entry.en : entry.vi;
+
+    const inlineTitle = appHeaderEl.querySelector(".app-header-title");
+    if (inlineTitle) inlineTitle.textContent = titleText;
+    if (largeTitleEl) {
+      const h = largeTitleEl.querySelector(".ios-large-title-text");
+      if (h) h.textContent = titleText;
+    }
+
+    const langBtn = appHeaderEl.querySelector("[data-app-lang]");
+    if (langBtn) {
+      langBtn.textContent = en ? "EN" : "VI";
+      langBtn.setAttribute("aria-label", en ? "Switch to Vietnamese" : "Chuyển sang Tiếng Anh");
+    }
+
+    const webAcc = document.querySelector("header .btn-login");
+    const appAcc = appHeaderEl.querySelector("[data-app-account]");
+    if (appAcc && webAcc) {
+      appAcc.setAttribute("href", webAcc.getAttribute("href") || "login.html");
+      appAcc.setAttribute("aria-label", (webAcc.textContent || "").trim() || (en ? "Account" : "Tài khoản"));
+    }
+  }
+
+  function initNativeAppHeader() {
+    if (document.getElementById("asense-app-header")) return;
+
+    const header = document.createElement("div");
+    header.id = "asense-app-header";
+    header.className = "native-app-header";
+    header.setAttribute("role", "banner");
+    header.innerHTML = `
+      <div class="app-header-bar">
+        <span class="app-header-title">ASENSE</span>
+        <div class="app-header-actions">
+          <button type="button" class="app-hdr-btn" data-app-lang>VI</button>
+          <button type="button" class="app-hdr-btn app-hdr-ico" data-app-theme aria-label="Theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2m0 15v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2.5 12h2m15 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+          </button>
+          <a href="login.html" class="app-hdr-btn app-hdr-ico" data-app-account aria-label="Tài khoản">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
+          </a>
+        </div>
+      </div>
+    `;
+    document.body.prepend(header);
+    appHeaderEl = header;
+
+    header.querySelector("[data-app-lang]")?.addEventListener("click", () => {
+      document.querySelector("header [data-language-toggle]")?.click();
+    });
+    header.querySelector("[data-app-theme]")?.addEventListener("click", () => {
+      document.querySelector("header [data-theme-toggle]")?.click();
+    });
+
+    // iOS Large Title banner (only on scrollable pages, not full-screen Map)
+    const mainEl = document.querySelector("main");
+    if (mainEl && !document.body.classList.contains("map-command-page")) {
+      const lt = document.createElement("div");
+      lt.id = "asense-ios-large-title";
+      lt.className = "ios-large-title-bar";
+      lt.innerHTML = '<div class="ios-large-title-text">ASENSE</div>';
+      mainEl.prepend(lt);
+      largeTitleEl = lt;
+    }
+
+    const onScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const scrolled = y > 18;
+      header.classList.toggle("is-scrolled", scrolled);
+      if (largeTitleEl) {
+        const ratio = Math.min(1, Math.max(0, y / 44));
+        largeTitleEl.style.opacity = String((1 - ratio).toFixed(3));
+        largeTitleEl.style.transform = `translate3d(0, ${(-ratio * 10).toFixed(1)}px, 0)`;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    syncAppHeaderContent();
+  }
+
   function bootPWA() {
     addAppNavigation();
+    initNativeAppHeader();
     initPointerFeedback();
 
     popupEl = document.createElement("aside");
@@ -767,6 +864,7 @@
   document.addEventListener("asense:lang-change", () => {
     renderInstallPopup();
     updateOfflineBar();
+    syncAppHeaderContent();
   });
 
   if (!window.isSecureContext || !("serviceWorker" in navigator)) {

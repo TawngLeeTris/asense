@@ -13,8 +13,16 @@
   const CURTAIN_KEY = 'asense:curtain:v1';
 
   /* ==========================================================================
-   * 1. KOENIGSEGG PAGE TRANSITION CURTAIN
+   * 1. KOENIGSEGG PAGE TRANSITION CURTAIN (REGULAR WEB BROWSER ONLY!)
+   *    - Completely bypassed (0ms delay) in Standalone Installed App Mode
+   *      (html.is-installed-app) so iOS & Android apps switch tabs instantly.
    * ======================================================================== */
+  function isStandaloneApp() {
+    return document.documentElement.classList.contains('is-installed-app')
+      || window.matchMedia('(display-mode: standalone)').matches
+      || navigator.standalone === true;
+  }
+
   function initPageCurtain() {
     if (REDUCED_MOTION) return;
 
@@ -41,9 +49,9 @@
       window.scrollTo(0, 0);
     }
 
-    if (comingFromTransition) {
+    // In Standalone App Mode, NEVER show the black web curtain
+    if (comingFromTransition && !isStandaloneApp()) {
       curtain.classList.add('is-instant-cover');
-      // Force layout, then sweep upward to reveal the new page
       void curtain.offsetHeight;
       requestAnimationFrame(() => {
         curtain.classList.remove('is-instant-cover');
@@ -54,13 +62,22 @@
       });
     }
 
+    // Immediately clear curtain if user switches into Preview App Mode locally
+    document.addEventListener('asense:platform-change', () => {
+      if (isStandaloneApp()) {
+        curtain.classList.remove('is-entering', 'is-instant-cover', 'is-revealing');
+        try { sessionStorage.removeItem(CURTAIN_KEY); } catch {}
+      }
+    });
+
     // Handle bfcache back/forward navigation cleanly
     window.addEventListener('pageshow', () => {
       curtain.classList.remove('is-entering', 'is-instant-cover');
     });
 
-    // Intercept internal same-origin navigation links
+    // Intercept internal same-origin navigation links (Browser Mode ONLY)
     document.addEventListener('click', (e) => {
+      if (isStandaloneApp()) return; // 0ms instant navigation inside Installed App!
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (!(e.target instanceof Element)) return;
       const link = e.target.closest('a[href]');
@@ -77,7 +94,6 @@
         return;
       }
       if (targetUrl.origin !== window.location.origin) return;
-      // Same page hash-only jump -> let native browser handle it
       if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
 
       e.preventDefault();
