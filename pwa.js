@@ -2,18 +2,166 @@
 
 (() => {
   const PLATFORM_KEY = "asense-platform";
+  const PREVIEW_APP_KEY = "asense-preview-app";
+  const DISMISS_INSTALL_KEY = "asense-install-dismissed";
+
   const detectedIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+  const detectedStandalone = window.matchMedia("(display-mode: standalone)").matches
     || navigator.standalone === true;
-  if (isStandalone) document.documentElement.classList.add("is-installed-app");
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const prefersReducedMotion = () => reducedMotionMQ.matches;
 
   /* ==========================================================================
-   * 1. ADAPTIVE OS PLATFORM DETECTION (platform-ios vs platform-android)
+   * 0. APPLE FLUID-INTERFACE PHYSICS ENGINE (Interruptible Springs, Velocity
+   *    Handoff, Momentum Projection & UIScrollView Rubber-Banding)
+   * ======================================================================== */
+  function rubberBand(offset, dimension, coefficient = 0.55) {
+    if (!offset || !dimension) return 0;
+    const sign = offset < 0 ? -1 : 1;
+    const abs = Math.abs(offset);
+    return sign * (1 - 1 / ((abs / dimension) * coefficient + 1)) * dimension;
+  }
+
+  function projectMomentum(velocityPxPerSec, decelerationRate = 0.995) {
+    return (velocityPxPerSec / 1000) * decelerationRate / (1 - decelerationRate);
+  }
+
+  function createVelocityTracker(windowMs = 90) {
+    const samples = [];
+    return {
+      reset(pos, t = performance.now()) {
+        samples.length = 0;
+        samples.push({ pos, t });
+      },
+      push(pos, t = performance.now()) {
+        samples.push({ pos, t });
+        const cutoff = t - windowMs;
+        while (samples.length > 2 && samples[0].t < cutoff) {
+          samples.shift();
+        }
+      },
+      velocity() {
+        if (samples.length < 2) return 0;
+        const first = samples[0];
+        const last = samples[samples.length - 1];
+        const dt = (last.t - first.t) / 1000;
+        if (dt <= 0.002) return 0;
+        return (last.pos - first.pos) / dt;
+      },
+    };
+  }
+
+  /**
+   * Interruptible Damped Harmonic Oscillator (Apple HIG response + dampingRatio).
+   * Calling setTarget(target, velocity) mid-flight continues smoothly from the
+   * exact current on-screen position and velocity without ever resetting.
+   */
+  function createSpring({
+    initial = 0,
+    response = 0.35,
+    dampingRatio = 0.88,
+    precision = 0.15,
+    onUpdate = () => {},
+    onRest = () => {},
+  } = {}) {
+    let value = initial;
+    let target = initial;
+    let velocity = 0;
+    let rafId = 0;
+    let lastTime = 0;
+    let running = false;
+
+    const omega = (2 * Math.PI) / Math.max(0.05, response);
+    const stiffness = omega * omega;
+    const damping = 2 * Math.max(0.1, dampingRatio) * omega;
+
+    function stop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      running = false;
+    }
+
+    function step(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Sub-stepped symplectic Euler for crisp, rock-solid 60/120Hz spring math
+      const subSteps = 2;
+      const subDt = dt / subSteps;
+      for (let i = 0; i < subSteps; i += 1) {
+        const force = -stiffness * (value - target) - damping * velocity;
+        velocity += force * subDt;
+        value += velocity * subDt;
+      }
+
+      onUpdate(value, velocity);
+
+      if (Math.abs(target - value) <= precision && Math.abs(velocity) <= precision * 6) {
+        value = target;
+        velocity = 0;
+        running = false;
+        rafId = 0;
+        onUpdate(value, 0);
+        onRest(value);
+        return;
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    return {
+      get value() { return value; },
+      get target() { return target; },
+      get velocity() { return velocity; },
+      get isRunning() { return running; },
+      snap(nextValue) {
+        stop();
+        value = nextValue;
+        target = nextValue;
+        velocity = 0;
+        onUpdate(value, 0);
+      },
+      setTarget(nextTarget, injectedVelocity = null) {
+        target = nextTarget;
+        if (typeof injectedVelocity === "number" && Number.isFinite(injectedVelocity)) {
+          velocity = injectedVelocity;
+        }
+        if (prefersReducedMotion()) {
+          stop();
+          value = target;
+          velocity = 0;
+          onUpdate(value, 0);
+          onRest(value);
+          return;
+        }
+        if (!running) {
+          running = true;
+          lastTime = 0;
+          rafId = requestAnimationFrame(step);
+        }
+      },
+      stop,
+    };
+  }
+
+  window.asenseFluid = {
+    createSpring,
+    createVelocityTracker,
+    rubberBand,
+    projectMomentum,
+    prefersReducedMotion,
+  };
+
+  /* ==========================================================================
+   * 1. ADAPTIVE OS PLATFORM + STANDALONE APP MODE DETECTION
    * ======================================================================== */
   function resolvePlatform() {
-    const params = new URLSearchParams(window.location.search);
-    const q = params.get("platform");
+    const q = new URLSearchParams(window.location.search).get("platform");
     if (q === "ios" || q === "android") {
       try { localStorage.setItem(PLATFORM_KEY, q); } catch {}
       return q;
@@ -25,68 +173,151 @@
     return detectedIOS ? "ios" : "android";
   }
 
-  let activePlatform = resolvePlatform();
+  function resolveAppMode() {
+    if (detectedStandalone) return true;
+    const q = new URLSearchParams(window.location.search).get("app");
+    if (q === "1" || q === "true") {
+      try { localStorage.setItem(PREVIEW_APP_KEY, "1"); } catch {}
+      return true;
+    }
+    if (q === "0" || q === "false") {
+      try { localStorage.removeItem(PREVIEW_APP_KEY); } catch {}
+      return false;
+    }
+    if (isLocal) {
+      try { return localStorage.getItem(PREVIEW_APP_KEY) === "1"; } catch {}
+    }
+    return false;
+  }
 
-  function applyPlatform(mode) {
-    activePlatform = mode === "ios" ? "ios" : "android";
+  let activePlatform = resolvePlatform();
+  let activeAppMode = resolveAppMode();
+  let installPrompt = null;
+  let popupEl = null;
+  let offlineBar = null;
+  let syncIOSBubbleLayout = null;
+
+  function syncRootClasses() {
     const root = document.documentElement;
     root.classList.remove("platform-ios", "platform-android");
     root.classList.add(`platform-${activePlatform}`);
     root.dataset.platform = activePlatform;
+
+    root.classList.toggle("is-installed-app", activeAppMode);
+    root.dataset.appMode = activeAppMode ? "standalone" : "browser";
+
     document.querySelectorAll("[data-dev-platform]").forEach((btn) => {
-      const active = btn.dataset.devPlatform === activePlatform;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
+      const on = btn.dataset.devPlatform === activePlatform;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
     });
+    const appBtn = document.querySelector("[data-dev-app-toggle]");
+    if (appBtn) {
+      appBtn.classList.toggle("is-active", activeAppMode);
+      appBtn.setAttribute("aria-pressed", String(activeAppMode));
+      appBtn.textContent = activeAppMode ? "App: ON" : "App: OFF";
+    }
+    renderInstallPopup();
+    if (syncIOSBubbleLayout) {
+      requestAnimationFrame(() => syncIOSBubbleLayout(true));
+    }
+    document.dispatchEvent(new CustomEvent("asense:platform-change", {
+      detail: { platform: activePlatform, standalone: activeAppMode },
+    }));
   }
 
-  applyPlatform(activePlatform);
+  syncRootClasses();
 
   window.asensePlatform = {
     get: () => activePlatform,
+    isStandalone: () => activeAppMode,
     set: (mode) => {
       if (mode === "auto") {
         try { localStorage.removeItem(PLATFORM_KEY); } catch {}
-        applyPlatform(detectedIOS ? "ios" : "android");
+        activePlatform = detectedIOS ? "ios" : "android";
       } else if (mode === "ios" || mode === "android") {
         try { localStorage.setItem(PLATFORM_KEY, mode); } catch {}
-        applyPlatform(mode);
+        activePlatform = mode;
       }
+      syncRootClasses();
+    },
+    setAppMode: (enabled) => {
+      activeAppMode = Boolean(enabled) || detectedStandalone;
+      try {
+        if (enabled) localStorage.setItem(PREVIEW_APP_KEY, "1");
+        else localStorage.removeItem(PREVIEW_APP_KEY);
+      } catch {}
+      syncRootClasses();
     },
   };
 
   /* ==========================================================================
-   * 2. MATERIAL 3 RIPPLE EFFECT (Android only — lightweight 60fps)
+   * 2. PLATFORM TOUCH FEEDBACK:
+   *    - iOS: Immediate pointer-down tactile compression & rim glow
+   *    - Android: Material Design 3 Ripple Wave
    * ======================================================================== */
-  function initMaterialRipple() {
-    const selector = ".app-bottom-nav a, .btn-solid, .btn-outline, .btn-submit, .dashboard-camera, .dashboard-tile, .map-sheet-handle";
+  function initPointerFeedback() {
+    const interactiveSelector = [
+      ".app-bottom-nav a",
+      ".btn",
+      ".btn-solid",
+      ".btn-outline",
+      ".btn-submit",
+      ".dashboard-camera",
+      ".dashboard-tile",
+      ".map-sheet-handle",
+      ".map-dock-toggle",
+      ".pwa-install-cta",
+      ".pwa-pop-later",
+      ".pwa-pop-close",
+      "[data-studio-tab]",
+      ".k-expand-trigger",
+      ".tool-btn",
+    ].join(", ");
+
+    let pressedEl = null;
+    const clearPressed = () => {
+      if (pressedEl) {
+        pressedEl.classList.remove("ios-pressed");
+        pressedEl = null;
+      }
+    };
+
     document.addEventListener("pointerdown", (e) => {
-      if (activePlatform !== "android") return;
       if (!(e.target instanceof Element)) return;
-      const target = e.target.closest(selector);
+      const target = e.target.closest(interactiveSelector);
       if (!target) return;
 
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height) * 1.45;
-      const ripple = document.createElement("span");
-      ripple.className = "m3-ripple";
-      ripple.style.width = `${size}px`;
-      ripple.style.height = `${size}px`;
-      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-      target.appendChild(ripple);
-      window.setTimeout(() => ripple.remove(), 480);
+      if (activePlatform === "ios") {
+        clearPressed();
+        pressedEl = target;
+        target.classList.add("ios-pressed");
+        return;
+      }
+
+      if (activePlatform === "android") {
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.45;
+        const ripple = document.createElement("span");
+        ripple.className = "m3-ripple";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        target.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 480);
+      }
     }, { passive: true });
+
+    window.addEventListener("pointerup", clearPressed, { passive: true });
+    window.addEventListener("pointercancel", clearPressed, { passive: true });
+    window.addEventListener("blur", clearPressed);
   }
 
   /* ==========================================================================
-   * 3. 5-TAB MOBILE BOTTOM NAVIGATION BAR (< 768px) + LOCAL DEV SWITCHER
+   * 3. STANDALONE MOBILE BOTTOM NAV (5 TABS + iOS INTERRUPTIBLE FLUID SPRING
+   *    LIQUID GLASS BUBBLE & HORIZONTAL SWIPE SCRUBBING)
    * ======================================================================== */
-  let installPrompt = null;
-  let notice;
-  let message;
-  let installButton;
-
   function currentPageName() {
     const seg = (window.location.pathname || "/").split("/").filter(Boolean).pop() || "index.html";
     return seg.toLowerCase();
@@ -107,196 +338,446 @@
       }
     }
 
-    if (document.querySelector(".app-bottom-nav")) return;
+    if (!document.querySelector(".app-bottom-nav")) {
+      const page = currentPageName();
+      const isAboutGroup = ["about.html", "personalized-treatment.html", "gis-data-map.html", "low-cost-product.html"].includes(page);
 
-    const page = currentPageName();
-    const isAboutGroup = ["about.html", "personalized-treatment.html", "gis-data-map.html", "low-cost-product.html"].includes(page);
+      const tabs = [
+        {
+          href: "index.html",
+          label: "Trang chủ",
+          active: page === "index.html" || page === "",
+          icon: '<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5v10h13v-10M9.5 19.5v-5.5h5v5.5"/>',
+        },
+        {
+          href: "map.html",
+          label: "Bản đồ",
+          active: page === "map.html",
+          icon: '<path d="m3 6 6-2.5L15 6l6-2.5v14.5l-6 2.5-6-2.5-6 2.5V6Z"/><path d="M9 3.5V18m6-12v14.5"/>',
+        },
+        {
+          href: "check.html",
+          label: "ASENSOR",
+          active: page === "check.html",
+          center: true,
+          icon: '<path d="M4 8h3l1.5-2h7L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.4"/>',
+        },
+        {
+          href: "#aisense",
+          label: "Hỏi AI",
+          active: false,
+          aisense: true,
+          icon: '<path d="M12 3v2.2m0 13.6V21M3 12h2.2m13.6 0H21M5.6 5.6l1.5 1.5m9.8 9.8 1.5 1.5m0-12.8-1.5 1.5m-9.8 9.8-1.5 1.5"/><circle cx="12" cy="12" r="4"/>',
+        },
+        {
+          href: "about.html",
+          label: "Giới thiệu",
+          active: isAboutGroup,
+          icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+        },
+      ];
 
-    // 5 Farmer-Focused Tabs — ASENSOR prominently centered as the primary thumb action!
-    const tabs = [
-      {
-        href: "index.html",
-        label: "Trang chủ",
-        active: page === "index.html" || page === "",
-        icon: '<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5v10h13v-10M9.5 19.5v-5.5h5v5.5"/>',
-      },
-      {
-        href: "map.html",
-        label: "Bản đồ",
-        active: page === "map.html",
-        icon: '<path d="m3 6 6-2.5L15 6l6-2.5v14.5l-6 2.5-6-2.5-6 2.5V6Z"/><path d="M9 3.5V18m6-12v14.5"/>',
-      },
-      {
-        href: "check.html",
-        label: "ASENSOR",
-        active: page === "check.html",
-        center: true,
-        icon: '<path d="M4 8h3l1.5-2h7L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.4"/>',
-      },
-      {
-        href: "#aisense",
-        label: "Hỏi AI",
-        active: false,
-        aisense: true,
-        icon: '<path d="M12 3v2.2m0 13.6V21M3 12h2.2m13.6 0H21M5.6 5.6l1.5 1.5m9.8 9.8 1.5 1.5m0-12.8-1.5 1.5m-9.8 9.8-1.5 1.5"/><circle cx="12" cy="12" r="4"/>',
-      },
-      {
-        href: "about.html",
-        label: "Giới thiệu",
-        active: isAboutGroup,
-        icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
-      },
-    ];
+      const nav = document.createElement("nav");
+      nav.className = "app-bottom-nav";
+      nav.setAttribute("aria-label", "Điều hướng di động");
+      let activeIdx = Math.max(0, tabs.findIndex((t) => t.active));
+      nav.style.setProperty("--active-idx", String(activeIdx));
 
-    const nav = document.createElement("nav");
-    nav.className = "app-bottom-nav";
-    nav.setAttribute("aria-label", "Điều hướng di động");
-    const initialActiveIdx = Math.max(0, tabs.findIndex((t) => t.active));
-    nav.style.setProperty("--active-idx", String(initialActiveIdx));
+      const glassBubble = document.createElement("span");
+      glassBubble.className = "ios-glass-bubble";
+      glassBubble.setAttribute("aria-hidden", "true");
+      nav.append(glassBubble);
 
-    // iOS Spring Sliding Liquid Glass Bubble behind the active tab
-    const glassBubble = document.createElement("span");
-    glassBubble.className = "ios-glass-bubble";
-    glassBubble.setAttribute("aria-hidden", "true");
-    nav.append(glassBubble);
+      const links = [];
+      const setVisualActive = (idx) => {
+        activeIdx = Math.max(0, Math.min(tabs.length - 1, idx));
+        nav.style.setProperty("--active-idx", String(activeIdx));
+        links.forEach((l, i) => l.classList.toggle("is-active", i === activeIdx));
+      };
 
-    const links = [];
-    tabs.forEach((tab, idx) => {
-      const link = document.createElement("a");
-      link.href = tab.href;
-      link.dataset.tabIdx = String(idx);
-      if (tab.center) link.className = "is-center-fab";
-      if (tab.aisense) link.setAttribute("data-aisense-open", "");
-      if (tab.active) {
-        link.classList.add("is-active");
-        link.setAttribute("aria-current", "page");
-      }
-      link.innerHTML = `<span class="nav-ico-wrap"><svg viewBox="0 0 24 24" aria-hidden="true">${tab.icon}</svg></span><span class="nav-lbl">${tab.label}</span>`;
-      link.addEventListener("click", () => {
-        nav.style.setProperty("--active-idx", String(idx));
-        links.forEach((l, i) => l.classList.toggle("is-active", i === idx));
+      const getSlotWidth = () => {
+        const inner = Math.max(1, nav.clientWidth - 12);
+        return inner / tabs.length;
+      };
+
+      let isPressingBubble = false;
+      const bubbleSpring = createSpring({
+        initial: 0,
+        response: 0.34,
+        dampingRatio: 0.88,
+        precision: 0.12,
+        onUpdate(x, velocity) {
+          if (activePlatform !== "ios") return;
+          const stretch = prefersReducedMotion() ? 0 : Math.min(0.085, Math.abs(velocity) * 0.000045);
+          const pressScale = isPressingBubble && !prefersReducedMotion() ? 0.96 : 1;
+          const sx = (1 + stretch) * pressScale;
+          const sy = (1 - stretch * 0.45) * pressScale;
+          glassBubble.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        },
       });
-      links.push(link);
-      nav.append(link);
-    });
-    document.body.append(nav);
-    document.dispatchEvent(new CustomEvent("asense:app-navigation-ready"));
 
-    // Local Dev/Test Platform Switcher (ONLY visible on localhost / 127.0.0.1 for easy iOS vs Android QA!)
-    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+      const moveBubbleToIdx = (idx, velocity = null, immediate = false) => {
+        setVisualActive(idx);
+        const slotW = getSlotWidth();
+        const targetX = activeIdx * slotW;
+        if (immediate || activePlatform !== "ios") {
+          bubbleSpring.snap(targetX);
+        } else {
+          bubbleSpring.setTarget(targetX, velocity);
+        }
+      };
+
+      syncIOSBubbleLayout = (immediate = true) => {
+        if (activePlatform !== "ios" || !activeAppMode) {
+          glassBubble.style.transform = "";
+          return;
+        }
+        const slotW = getSlotWidth();
+        if (slotW > 1) {
+          if (immediate) bubbleSpring.snap(activeIdx * slotW);
+          else bubbleSpring.setTarget(activeIdx * slotW);
+        }
+      };
+
+      let navTimer = 0;
+      let suppressNextClick = false;
+      const navigateToTab = (idx, fromSwipe = false) => {
+        const tab = tabs[idx];
+        const link = links[idx];
+        if (!tab || !link) return;
+        window.clearTimeout(navTimer);
+
+        if (tab.aisense) {
+          if (fromSwipe) link.click();
+          return;
+        }
+        if (tab.active) return;
+
+        // Allow brief interruptible spring flight (~110ms) before cross-page navigation
+        // so rapid taps can catch and reverse the bubble mid-flight!
+        if (activePlatform === "ios" && !prefersReducedMotion()) {
+          navTimer = window.setTimeout(() => {
+            window.location.href = link.href;
+          }, 120);
+        } else if (fromSwipe) {
+          window.location.href = link.href;
+        }
+      };
+
+      tabs.forEach((tab, idx) => {
+        const link = document.createElement("a");
+        link.href = tab.href;
+        link.dataset.tabIdx = String(idx);
+        link.draggable = false;
+        if (tab.center) link.className = "is-center-fab";
+        if (tab.aisense) link.setAttribute("data-aisense-open", "");
+        if (tab.active) {
+          link.classList.add("is-active");
+          link.setAttribute("aria-current", "page");
+        }
+        link.innerHTML = `<span class="nav-ico-wrap"><svg viewBox="0 0 24 24" aria-hidden="true">${tab.icon}</svg></span><span class="nav-lbl">${tab.label}</span>`;
+
+        // Immediate pointer-down spring preview on iOS
+        link.addEventListener("pointerdown", () => {
+          if (activePlatform !== "ios") return;
+          isPressingBubble = true;
+          moveBubbleToIdx(idx);
+        }, { passive: true });
+
+        link.addEventListener("click", (e) => {
+          if (suppressNextClick) {
+            e.preventDefault();
+            suppressNextClick = false;
+            return;
+          }
+          if (activePlatform === "ios") {
+            moveBubbleToIdx(idx);
+            if (!tab.aisense && !tab.active && !prefersReducedMotion()) {
+              e.preventDefault();
+              navigateToTab(idx, false);
+            }
+          } else {
+            setVisualActive(idx);
+          }
+        });
+
+        links.push(link);
+        nav.append(link);
+      });
+
+      // Horizontal Swipe / Scrubbing across iOS Liquid Glass Tab Bar
+      const velTracker = createVelocityTracker(85);
+      let scrubState = null;
+
+      nav.addEventListener("pointerdown", (e) => {
+        if (activePlatform !== "ios" || !activeAppMode) return;
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        window.clearTimeout(navTimer);
+        isPressingBubble = true;
+        scrubState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startBubbleX: bubbleSpring.value,
+          dragging: false,
+        };
+        velTracker.reset(e.clientX);
+      });
+
+      nav.addEventListener("pointermove", (e) => {
+        if (!scrubState || e.pointerId !== scrubState.pointerId) return;
+        const dx = e.clientX - scrubState.startX;
+        velTracker.push(e.clientX);
+
+        if (!scrubState.dragging && Math.abs(dx) > 6) {
+          scrubState.dragging = true;
+          bubbleSpring.stop();
+          nav.classList.add("is-scrubbing");
+          try { nav.setPointerCapture(e.pointerId); } catch {}
+        }
+        if (!scrubState.dragging) return;
+
+        const slotW = getSlotWidth();
+        const maxX = (tabs.length - 1) * slotW;
+        let rawX = scrubState.startBubbleX + dx;
+        if (rawX < 0) rawX = rubberBand(rawX, slotW * 0.85, 0.55);
+        else if (rawX > maxX) rawX = maxX + rubberBand(rawX - maxX, slotW * 0.85, 0.55);
+
+        bubbleSpring.snap(rawX);
+        const hoverIdx = Math.max(0, Math.min(tabs.length - 1, Math.round(rawX / slotW)));
+        setVisualActive(hoverIdx);
+      });
+
+      const endScrub = (e) => {
+        if (!scrubState || e.pointerId !== scrubState.pointerId) return;
+        const wasDragging = scrubState.dragging;
+        const pointerId = scrubState.pointerId;
+        scrubState = null;
+        isPressingBubble = false;
+        nav.classList.remove("is-scrubbing");
+        try {
+          if (nav.hasPointerCapture(pointerId)) nav.releasePointerCapture(pointerId);
+        } catch {}
+
+        if (wasDragging) {
+          suppressNextClick = true;
+          window.setTimeout(() => { suppressNextClick = false; }, 220);
+          const vx = velTracker.velocity();
+          const slotW = getSlotWidth();
+          const projectedX = bubbleSpring.value + projectMomentum(vx, 0.992);
+          const targetIdx = Math.max(0, Math.min(tabs.length - 1, Math.round(projectedX / slotW)));
+          moveBubbleToIdx(targetIdx, vx);
+          navigateToTab(targetIdx, true);
+        } else {
+          // Spring settle to release press compression
+          bubbleSpring.setTarget(activeIdx * getSlotWidth());
+        }
+      };
+
+      nav.addEventListener("pointerup", endScrub);
+      nav.addEventListener("pointercancel", endScrub);
+      window.addEventListener("resize", () => syncIOSBubbleLayout && syncIOSBubbleLayout(true));
+
+      document.body.append(nav);
+      requestAnimationFrame(() => syncIOSBubbleLayout && syncIOSBubbleLayout(true));
+      document.dispatchEvent(new CustomEvent("asense:app-navigation-ready"));
+    }
+
+    // Local Dev/Test Toolbar (ONLY visible on localhost / 127.0.0.1)
     if (isLocal && !document.getElementById("dev-platform-switcher")) {
       const sw = document.createElement("div");
       sw.id = "dev-platform-switcher";
       sw.className = "dev-platform-switcher";
       sw.setAttribute("translate", "no");
-      sw.setAttribute("aria-label", "Chuyển thử giao diện iOS / Android");
+      sw.setAttribute("aria-label", "Chuyển thử chế độ Web App & Hệ điều hành");
       sw.innerHTML = `
+        <button type="button" data-dev-app-toggle aria-pressed="${activeAppMode}">${activeAppMode ? "App: ON" : "App: OFF"}</button>
+        <span class="dev-sw-sep" aria-hidden="true"></span>
         <button type="button" data-dev-platform="ios" aria-pressed="${activePlatform === "ios"}">iOS</button>
         <button type="button" data-dev-platform="android" aria-pressed="${activePlatform === "android"}">Android</button>
       `;
       sw.addEventListener("click", (ev) => {
-        const btn = ev.target instanceof Element ? ev.target.closest("[data-dev-platform]") : null;
-        if (btn) window.asensePlatform.set(btn.dataset.devPlatform);
+        const appToggle = ev.target instanceof Element ? ev.target.closest("[data-dev-app-toggle]") : null;
+        if (appToggle) {
+          try { sessionStorage.removeItem(DISMISS_INSTALL_KEY); } catch {}
+          window.asensePlatform.setAppMode(!activeAppMode);
+          return;
+        }
+        const platBtn = ev.target instanceof Element ? ev.target.closest("[data-dev-platform]") : null;
+        if (platBtn) window.asensePlatform.set(platBtn.dataset.devPlatform);
       });
       document.body.append(sw);
-      applyPlatform(activePlatform);
+      syncRootClasses();
     }
   }
 
-  function updateNotice() {
-    if (!notice) return;
-    const english = document.documentElement.lang === "en";
-    const offline = !navigator.onLine;
-    const show = offline || !window.isSecureContext || Boolean(installPrompt) || (detectedIOS && !isStandalone);
-    notice.hidden = !show;
-    installButton.hidden = !window.isSecureContext || isStandalone || (!installPrompt && !detectedIOS);
+  /* ==========================================================================
+   * 4. BROWSER-ONLY "INSTALL ASENSE APP" POP-UP (Android native / iOS 2-step)
+   * ======================================================================== */
+  function isDismissed() {
+    try { return sessionStorage.getItem(DISMISS_INSTALL_KEY) === "1"; } catch { return false; }
+  }
 
-    if (!window.isSecureContext) {
-      message.textContent = english
-        ? "Installing ASENSE requires HTTPS (or localhost during development)."
-        : "Cài đặt ứng dụng cần HTTPS (hoặc localhost khi phát triển).";
-    } else if (offline) {
-      message.textContent = english
-        ? "You are offline. Saved pages still work; analysis, data submission, and map tiles need an Internet connection."
-        : "Bạn đang ngoại tuyến. Trang đã lưu vẫn dùng được; phân tích, gửi dữ liệu và bản đồ cần kết nối Internet.";
-    } else if (installPrompt) {
-      message.textContent = english
-        ? "Install ASENSE on your home screen to open it like an app."
-        : "Cài ASENSE lên màn hình chính để mở như một ứng dụng.";
-    } else if (detectedIOS && !isStandalone) {
-      message.textContent = english
-        ? "To install ASENSE on iPhone/iPad, tap Share, then Add to Home Screen."
-        : "Để cài ASENSE trên iPhone/iPad: chạm Chia sẻ rồi chọn Thêm vào Màn hình chính.";
+  function renderInstallPopup() {
+    if (!popupEl) return;
+    if (activeAppMode || isDismissed()) {
+      popupEl.hidden = true;
+      return;
+    }
+
+    const en = document.documentElement.lang === "en";
+    const isIOSView = activePlatform === "ios";
+    const wasHidden = popupEl.hidden;
+    popupEl.hidden = false;
+    if (wasHidden && isIOSView && !prefersReducedMotion()) {
+      popupEl.classList.remove("ios-crystallize");
+      void popupEl.offsetWidth;
+      popupEl.classList.add("ios-crystallize");
+    }
+
+    if (isIOSView) {
+      popupEl.innerHTML = `
+        <div class="pwa-pop-head">
+          <img src="/img/icon-192.png" alt="" class="pwa-pop-icon">
+          <div>
+            <strong>${en ? "Install ASENSE App" : "Cài đặt ứng dụng ASENSE"}</strong>
+            <span>${en ? "Full-screen iOS Liquid Glass experience" : "Mở toàn màn hình mượt mà như App thật"}</span>
+          </div>
+          <button type="button" class="pwa-pop-close" data-pwa-dismiss aria-label="${en ? "Close" : "Đóng"}">&times;</button>
+        </div>
+        <ol class="pwa-ios-steps">
+          <li>
+            <span class="pwa-step-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>
+            <span>${en ? 'Tap the <strong>Share</strong> icon in Safari’s toolbar' : 'Bấm biểu tượng <strong>Chia sẻ (Share)</strong> ở thanh công cụ'}</span>
+          </li>
+          <li>
+            <span class="pwa-step-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8m-4-4h8"/></svg></span>
+            <span>${en ? 'Select <strong>Add to Home Screen</strong> to use the full App' : 'Chọn <strong>Thêm vào màn hình chính</strong> để dùng bản App mượt mà'}</span>
+          </li>
+        </ol>
+        <div class="pwa-pop-actions">
+          <button type="button" class="pwa-pop-later" data-pwa-dismiss>${en ? "Maybe later" : "Để sau"}</button>
+        </div>
+      `;
     } else {
-      message.textContent = "";
+      const hint = installPrompt
+        ? (en ? "Install directly to your home screen for instant 1-tap well checks." : "Cài trực tiếp lên màn hình chính để đo nước giếng nhanh chỉ với 1 chạm.")
+        : (en ? "Install ASENSE to your home screen, or open browser menu (⋮) → Install app." : "Cài ASENSE lên màn hình chính để dùng mượt như app (hoặc bấm menu ⋮ → Cài đặt ứng dụng).");
+
+      popupEl.innerHTML = `
+        <div class="pwa-pop-head">
+          <img src="/img/icon-192.png" alt="" class="pwa-pop-icon">
+          <div>
+            <strong>${en ? "Install ASENSE App" : "Cài đặt ứng dụng ASENSE"}</strong>
+            <span>${en ? "Fast 60fps Android Material 3 App" : "Bản App siêu nhẹ, mở nhanh ngoài thực địa"}</span>
+          </div>
+          <button type="button" class="pwa-pop-close" data-pwa-dismiss aria-label="${en ? "Close" : "Đóng"}">&times;</button>
+        </div>
+        <p class="pwa-pop-desc">${hint}</p>
+        <p class="pwa-pop-feedback" data-pwa-feedback hidden></p>
+        <div class="pwa-pop-actions">
+          <button type="button" class="pwa-pop-later" data-pwa-dismiss>${en ? "Maybe later" : "Để sau"}</button>
+          <button type="button" class="pwa-install-cta" data-pwa-install-now>${en ? "Install now" : "Cài đặt ngay"}</button>
+        </div>
+      `;
     }
-    installButton.textContent = english ? "Install app" : "Cài ứng dụng";
-  }
 
-  function createNotice() {
-    addAppNavigation();
-    initMaterialRipple();
-    notice = document.createElement("aside");
-    notice.className = "pwa-notice";
-    notice.setAttribute("role", "status");
-    notice.setAttribute("aria-live", "polite");
-
-    message = document.createElement("span");
-    message.className = "pwa-notice-message";
-    installButton = document.createElement("button");
-    installButton.className = "pwa-install-button";
-    installButton.type = "button";
-    installButton.textContent = "Cài ứng dụng";
-    installButton.addEventListener("click", async () => {
-      if (!installPrompt) return;
-      installButton.disabled = true;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-      installButton.disabled = false;
-      updateNotice();
+    popupEl.querySelectorAll("[data-pwa-dismiss]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        try { sessionStorage.setItem(DISMISS_INSTALL_KEY, "1"); } catch {}
+        popupEl.hidden = true;
+      });
     });
 
-    notice.append(message, installButton);
-    document.body.append(notice);
-    updateNotice();
+    const installNowBtn = popupEl.querySelector("[data-pwa-install-now]");
+    if (installNowBtn) {
+      installNowBtn.addEventListener("click", async () => {
+        if (installPrompt) {
+          installNowBtn.disabled = true;
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          installNowBtn.disabled = false;
+          renderInstallPopup();
+        } else {
+          const fb = popupEl.querySelector("[data-pwa-feedback]");
+          if (fb) {
+            fb.hidden = false;
+            fb.textContent = en
+              ? "Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”."
+              : "Hãy bấm biểu tượng menu (⋮) trên trình duyệt Chrome/Edge và chọn “Cài đặt ứng dụng”.";
+          }
+        }
+      });
+    }
   }
 
-  function createNoticeWhenReady() {
+  function updateOfflineBar() {
+    if (!offlineBar) return;
+    const en = document.documentElement.lang === "en";
+    const offline = !navigator.onLine;
+    offlineBar.hidden = !offline;
+    offlineBar.textContent = en
+      ? "You are offline. Saved pages still work; analysis and map tiles need Internet."
+      : "Bạn đang ngoại tuyến. Trang đã lưu vẫn dùng được; phân tích và bản đồ cần Internet.";
+  }
+
+  function bootPWA() {
+    addAppNavigation();
+    initPointerFeedback();
+
+    popupEl = document.createElement("aside");
+    popupEl.id = "asense-install-popup";
+    popupEl.className = "pwa-install-popup";
+    popupEl.setAttribute("role", "dialog");
+    popupEl.setAttribute("aria-label", "Cài đặt ứng dụng ASENSE");
+    document.body.append(popupEl);
+
+    offlineBar = document.createElement("div");
+    offlineBar.className = "pwa-offline-bar";
+    offlineBar.setAttribute("role", "status");
+    offlineBar.hidden = true;
+    document.body.append(offlineBar);
+
+    renderInstallPopup();
+    updateOfflineBar();
+  }
+
+  function bootWhenReady() {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", createNotice, { once: true });
+      document.addEventListener("DOMContentLoaded", bootPWA, { once: true });
     } else {
-      createNotice();
+      bootPWA();
     }
   }
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     installPrompt = event;
-    if (notice) updateNotice();
+    renderInstallPopup();
   });
 
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    if (notice) updateNotice();
+    activeAppMode = true;
+    syncRootClasses();
   });
 
-  window.addEventListener("online", updateNotice);
-  window.addEventListener("offline", updateNotice);
-  new MutationObserver(updateNotice).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["lang"],
+  window.addEventListener("online", updateOfflineBar);
+  window.addEventListener("offline", updateOfflineBar);
+  document.addEventListener("asense:lang-change", () => {
+    renderInstallPopup();
+    updateOfflineBar();
   });
 
   if (!window.isSecureContext || !("serviceWorker" in navigator)) {
-    createNoticeWhenReady();
+    bootWhenReady();
     return;
   }
 
   navigator.serviceWorker.register("/sw.js")
-    .then(createNoticeWhenReady)
+    .then(bootWhenReady)
     .catch((error) => {
       console.error("Không thể đăng ký service worker ASENSE:", error);
-      createNoticeWhenReady();
+      bootWhenReady();
     });
 })();

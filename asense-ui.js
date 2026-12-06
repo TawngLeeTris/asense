@@ -175,37 +175,218 @@
       syncMeasure();
     }
 
-    // Floating Command Dock collapse toggle (Desktop) & Bottom Sheet toggle (Mobile < 768px)
+    // Floating Command Dock collapse toggle (Desktop) & Fluid Bottom Sheet (Mobile <= 768px)
     const dockToggle = document.getElementById('map-dock-toggle');
     const sheetHandle = document.getElementById('map-sheet-handle');
     const mapPanel = document.querySelector('.map-panel');
     const mapEl = document.getElementById('map');
     const isMobileMap = () => window.matchMedia('(max-width: 768px)').matches;
+    const isIOSPlatform = () => document.documentElement.classList.contains('platform-ios');
+
+    const updateSheetAria = (detent) => {
+      if (!mapPanel) return;
+      const isOpen = detent !== 'peek';
+      mapPanel.classList.toggle('is-sheet-open', isOpen);
+      mapPanel.dataset.sheetDetent = detent;
+      const en = document.documentElement.lang === 'en';
+      if (sheetHandle) {
+        sheetHandle.setAttribute('aria-expanded', String(isOpen));
+        const label = sheetHandle.querySelector('strong');
+        if (label) {
+          label.textContent = isOpen
+            ? (en ? 'Swipe down to view full map' : 'Vuốt xuống để xem toàn bản đồ')
+            : (en ? 'View well list & Filters' : 'Xem danh sách điểm đo & Bộ lọc');
+        }
+      }
+      if (dockToggle) dockToggle.setAttribute('aria-expanded', String(isOpen));
+    };
+
+    // Apple Fluid-Interface 1:1 Draggable Sheet (Interruptible Spring + Velocity Handoff + Rubber-banding)
+    let sheetDetent = 'peek';
+    let sheetSpring = null;
+    const PEEK_VISIBLE_PX = 56;
+
+    const getSheetDetents = () => {
+      const h = mapPanel ? Math.max(260, mapPanel.offsetHeight || window.innerHeight * 0.64) : 480;
+      const peekY = Math.max(120, h - PEEK_VISIBLE_PX);
+      const halfY = Math.round(peekY * 0.48);
+      return { open: 0, half: halfY, peek: peekY, height: h };
+    };
+
+    const applySheetY = (y) => {
+      if (!mapPanel) return;
+      mapPanel.style.setProperty('--sheet-y', `${y.toFixed(2)}px`);
+      mapPanel.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    };
+
+    const ensureSheetSpring = () => {
+      if (sheetSpring || !window.asenseFluid) return sheetSpring;
+      const { peek } = getSheetDetents();
+      sheetSpring = window.asenseFluid.createSpring({
+        initial: peek,
+        response: 0.38,
+        dampingRatio: 0.88,
+        precision: 0.25,
+        onUpdate(y) {
+          if (isMobileMap() && isIOSPlatform()) applySheetY(y);
+        },
+      });
+      return sheetSpring;
+    };
+
+    const goToDetent = (detent, velocityY = null, immediate = false) => {
+      if (!mapPanel) return;
+      sheetDetent = detent;
+      updateSheetAria(detent);
+
+      if (!isMobileMap() || !isIOSPlatform()) {
+        mapPanel.style.transform = '';
+        mapPanel.classList.remove('is-ios-dragging');
+        return;
+      }
+
+      const spring = ensureSheetSpring();
+      const targets = getSheetDetents();
+      const targetY = targets[detent] ?? targets.peek;
+      if (!spring) {
+        applySheetY(targetY);
+        return;
+      }
+      if (immediate) spring.snap(targetY);
+      else spring.setTarget(targetY, velocityY);
+    };
 
     const setSheetOpen = (open) => {
-      if (!mapPanel) return;
-      mapPanel.classList.toggle('is-sheet-open', open);
-      if (sheetHandle) {
-        sheetHandle.setAttribute('aria-expanded', String(open));
-        const label = sheetHandle.querySelector('strong');
-        if (label) label.textContent = open ? 'Thu gọn bảng để xem bản đồ' : 'Xem danh sách điểm đo & Bộ lọc';
-      }
-      if (dockToggle) dockToggle.setAttribute('aria-expanded', String(open));
+      goToDetent(open ? 'open' : 'peek');
     };
+
+    // 1:1 Pointer Events Direct Manipulation on iOS Grabber Handle
+    if (sheetHandle && mapPanel) {
+      let dragState = null;
+      let suppressHandleClick = false;
+      const velTracker = window.asenseFluid?.createVelocityTracker(90);
+
+      sheetHandle.addEventListener('pointerdown', (e) => {
+        if (!isMobileMap() || !isIOSPlatform()) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const spring = ensureSheetSpring();
+        if (!spring) return;
+
+        // Interrupt spring mid-flight at its exact current pixel coordinate!
+        spring.stop();
+        const startY = spring.value;
+        dragState = {
+          pointerId: e.pointerId,
+          startPointerY: e.clientY,
+          grabOffset: e.clientY - startY,
+          moved: false,
+        };
+        velTracker?.reset(e.clientY);
+        mapPanel.classList.add('is-ios-dragging');
+        try { sheetHandle.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      sheetHandle.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const spring = ensureSheetSpring();
+        if (!spring || !window.asenseFluid) return;
+
+        const dy = e.clientY - dragState.startPointerY;
+        if (Math.abs(dy) > 4) dragState.moved = true;
+        velTracker?.push(e.clientY);
+
+        const { open, peek } = getSheetDetents();
+        let rawY = e.clientY - dragState.grabOffset;
+
+        // Apple UIScrollView Rubber-Banding past top (open) or bottom (peek)
+        if (rawY < open) {
+          rawY = open + window.asenseFluid.rubberBand(rawY - open, 140, 0.55);
+        } else if (rawY > peek) {
+          rawY = peek + window.asenseFluid.rubberBand(rawY - peek, 140, 0.55);
+        }
+        spring.snap(rawY);
+      });
+
+      const finishSheetDrag = (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const wasMoved = dragState.moved;
+        const pid = dragState.pointerId;
+        dragState = null;
+        mapPanel.classList.remove('is-ios-dragging');
+        try {
+          if (sheetHandle.hasPointerCapture(pid)) sheetHandle.releasePointerCapture(pid);
+        } catch {}
+
+        if (!wasMoved) return;
+        suppressHandleClick = true;
+        window.setTimeout(() => { suppressHandleClick = false; }, 220);
+
+        const spring = ensureSheetSpring();
+        const vy = velTracker ? velTracker.velocity() : 0;
+        const { open, half, peek } = getSheetDetents();
+        const currentY = spring ? spring.value : peek;
+        const projectedY = currentY + (window.asenseFluid ? window.asenseFluid.projectMomentum(vy, 0.995) : 0);
+
+        // Velocity-aware detent selection (flicking cleanly jumps to open / half / peek)
+        const candidates = [
+          { name: 'open', y: open },
+          { name: 'half', y: half },
+          { name: 'peek', y: peek },
+        ];
+        let best = candidates[0];
+        let bestDist = Infinity;
+        for (const c of candidates) {
+          const dist = Math.abs(projectedY - c.y);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = c;
+          }
+        }
+        if (vy < -650 && sheetDetent === 'peek') best = candidates[1];
+        if (vy < -1250) best = candidates[0];
+        if (vy > 650 && sheetDetent === 'open') best = candidates[1];
+        if (vy > 1250) best = candidates[2];
+
+        goToDetent(best.name, vy);
+      };
+
+      sheetHandle.addEventListener('pointerup', finishSheetDrag);
+      sheetHandle.addEventListener('pointercancel', finishSheetDrag);
+
+      sheetHandle.addEventListener('click', () => {
+        if (suppressHandleClick) {
+          suppressHandleClick = false;
+          return;
+        }
+        if (isMobileMap() && isIOSPlatform()) {
+          goToDetent(sheetDetent === 'peek' ? 'half' : sheetDetent === 'half' ? 'open' : 'peek');
+        } else {
+          setSheetOpen(!mapPanel.classList.contains('is-sheet-open'));
+        }
+      });
+
+      const syncSheetOnLayout = () => {
+        if (isMobileMap() && isIOSPlatform()) {
+          goToDetent(sheetDetent, null, true);
+        } else {
+          mapPanel.style.transform = '';
+          mapPanel.classList.remove('is-ios-dragging');
+        }
+      };
+      window.addEventListener('resize', syncSheetOnLayout);
+      document.addEventListener('asense:platform-change', syncSheetOnLayout);
+      document.addEventListener('asense:lang-change', () => updateSheetAria(sheetDetent));
+      requestAnimationFrame(syncSheetOnLayout);
+    }
 
     if (dockToggle && mapPanel) {
       dockToggle.addEventListener('click', () => {
         if (isMobileMap()) {
-          setSheetOpen(!mapPanel.classList.contains('is-sheet-open'));
+          setSheetOpen(sheetDetent === 'peek');
         } else {
           const collapsed = mapPanel.classList.toggle('is-dock-collapsed');
           dockToggle.setAttribute('aria-expanded', String(!collapsed));
         }
-      });
-    }
-    if (sheetHandle && mapPanel) {
-      sheetHandle.addEventListener('click', () => {
-        setSheetOpen(!mapPanel.classList.contains('is-sheet-open'));
       });
     }
     if (mapEl && mapPanel) {
