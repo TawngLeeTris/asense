@@ -5447,9 +5447,12 @@ body.home-lightweight .home-light-svg {
   margin: 0 2px;
 }
 
-/* Strictly HIDE Mobile Bottom Nav by default (Browser Mode on ALL devices & Desktop!) */
+/* Strictly HIDE Mobile Bottom Nav & App Header unless html.is-standalone-app is active! */
 .app-bottom-nav,
-html.is-installed-app .app-bottom-nav {
+html:not(.is-standalone-app) .app-bottom-nav,
+html:not(.is-standalone-app) .native-app-header,
+html:not(.is-standalone-app) .ios-large-title-bar,
+html.is-standalone-app .app-bottom-nav {
   display: none !important;
 }
 
@@ -5686,7 +5689,7 @@ html.is-installed-app .app-bottom-nav {
   }
 
   /* Base 5-Column Mobile Bottom Nav — ACTIVATED ONLY IN STANDALONE INSTALLED APP MODE! */
-  html.is-installed-app .app-bottom-nav {
+  html.is-standalone-app .app-bottom-nav {
     position: fixed !important;
     z-index: 900 !important;
     display: grid !important;
@@ -5699,13 +5702,13 @@ html.is-installed-app .app-bottom-nav {
   }
 
   /* In Browser Mode (not installed app), keep pages clean with zero extra bottom bar padding */
-  html:not(.is-installed-app) body:not(.map-command-page) {
+  html:not(.is-standalone-app) body:not(.map-command-page) {
     padding-bottom: 0 !important;
   }
-  html:not(.is-installed-app) body.map-command-page .map-command-shell {
+  html:not(.is-standalone-app) body.map-command-page .map-command-shell {
     height: calc(100dvh - 58px) !important;
   }
-  html:not(.is-installed-app) body.map-command-page .map-panel {
+  html:not(.is-standalone-app) body.map-command-page .map-panel {
     bottom: 0 !important;
   }
 
@@ -5765,13 +5768,13 @@ html.is-installed-app .app-bottom-nav {
   }
 
   /* ==========================================================================
-   * iOS THEME (html.is-installed-app.platform-ios) — FLOATING LIQUID GLASS DOCK
+   * iOS THEME (html.is-standalone-app.platform-ios) — FLOATING LIQUID GLASS DOCK
    * ======================================================================== */
-  html.is-installed-app.platform-ios body:not(.map-command-page) {
+  html.is-standalone-app.platform-ios body:not(.map-command-page) {
     padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  html.is-installed-app.platform-ios .app-bottom-nav {
+  html.is-standalone-app.platform-ios .app-bottom-nav {
     left: 50% !important;
     right: auto !important;
     transform: translate3d(-50%, 0, 0) !important;
@@ -5792,7 +5795,7 @@ html.is-installed-app .app-bottom-nav {
     overflow: hidden;
   }
   html.platform-ios[data-theme="light"] .app-bottom-nav,
-  html.platform-ios[data-theme="light"].is-installed-app .app-bottom-nav {
+  html.platform-ios[data-theme="light"].is-standalone-app .app-bottom-nav {
     background: rgba(255, 255, 255, 0.68) !important;
     border: 1px solid rgba(255, 255, 255, 0.78) !important;
     box-shadow:
@@ -5917,10 +5920,10 @@ html.is-installed-app .app-bottom-nav {
   }
 
   /* iOS Map Bottom Sheet sits cleanly ABOVE the floating glass dock in Standalone Mode */
-  html.is-installed-app.platform-ios body.map-command-page .map-command-shell {
+  html.is-standalone-app.platform-ios body.map-command-page .map-command-shell {
     height: calc(100dvh - 58px - 84px - env(safe-area-inset-bottom, 0px)) !important;
   }
-  html.is-installed-app.platform-ios body.map-command-page .map-panel {
+  html.is-standalone-app.platform-ios body.map-command-page .map-panel {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     height: 64dvh !important;
     max-height: 64dvh !important;
@@ -5928,9 +5931,9 @@ html.is-installed-app .app-bottom-nav {
   }
 
   /* ==========================================================================
-   * ANDROID THEME (html.is-installed-app.platform-android) — MATERIAL 3 NAV BAR
+   * ANDROID THEME (html.is-standalone-app.platform-android) — MATERIAL 3 NAV BAR
    * ======================================================================== */
-  html.is-installed-app.platform-android body:not(.map-command-page) {
+  html.is-standalone-app.platform-android body:not(.map-command-page) {
     padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
@@ -5938,7 +5941,7 @@ html.is-installed-app .app-bottom-nav {
     display: none !important;
   }
 
-  html.is-installed-app.platform-android .app-bottom-nav {
+  html.is-standalone-app.platform-android .app-bottom-nav {
     left: 0 !important;
     right: 0 !important;
     transform: none !important;
@@ -5956,7 +5959,7 @@ html.is-installed-app .app-bottom-nav {
     box-shadow: none !important;
   }
   html.platform-android[data-theme="light"] .app-bottom-nav,
-  html.platform-android[data-theme="light"].is-installed-app .app-bottom-nav {
+  html.platform-android[data-theme="light"].is-standalone-app .app-bottom-nav {
     background: #eef4f7 !important;
     border-top: 1px solid rgba(10, 30, 40, 0.12) !important;
   }
@@ -5984,17 +5987,17 @@ html.is-installed-app .app-bottom-nav {
     font-weight: 700;
   }
   /* Android Map Bottom Sheet sits cleanly ABOVE the flush M3 nav bar */
-  html.is-installed-app.platform-android body.map-command-page .map-command-shell {
+  html.is-standalone-app.platform-android body.map-command-page .map-command-shell {
     height: calc(100dvh - 58px - 68px - env(safe-area-inset-bottom, 0px)) !important;
   }
-  html.is-installed-app.platform-android body.map-command-page .map-panel {
+  html.is-standalone-app.platform-android body.map-command-page .map-panel {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     height: 66dvh !important;
     max-height: 66dvh !important;
     z-index: 800 !important;
   }
   /* Instant Material Fade-Through (150ms) on Mobile Android Standalone App */
-  html.is-installed-app.platform-android main {
+  html.is-standalone-app.platform-android main {
     animation: m3FadeThrough 0.15s cubic-bezier(0.2, 0, 0, 1);
   }
 }
@@ -6132,8 +6135,8 @@ html.platform-ios .pwa-install-popup * {
  * ========================================================================== */
 
 /* Completely hide black web transition curtain in Standalone App Mode */
-html.is-installed-app #asense-curtain,
-html.is-installed-app .asense-curtain {
+html.is-standalone-app #asense-curtain,
+html.is-standalone-app .asense-curtain {
   display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -6154,18 +6157,18 @@ html.is-installed-app .asense-curtain {
 
 @media (max-width: 768px) {
   /* Native iOS momentum scrolling & GPU compositing */
-  html.is-installed-app.platform-ios,
-  html.is-installed-app.platform-ios body {
+  html.is-standalone-app.platform-ios,
+  html.is-standalone-app.platform-ios body {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: auto;
   }
 
   /* Hide web Top Navbar in Standalone App Mode; replace with Native App Header */
-  html.is-installed-app > body > header {
+  html.is-standalone-app > body > header {
     display: none !important;
   }
 
-  html.is-installed-app .native-app-header {
+  html.is-standalone-app .native-app-header {
     display: block !important;
     position: fixed;
     top: 0;
@@ -6229,29 +6232,29 @@ html.is-installed-app .asense-curtain {
   }
 
   /* ------------------------------------------------------------------------
-   * iOS APP STORE FEEL (html.is-installed-app.platform-ios)
+   * iOS APP STORE FEEL (html.is-standalone-app.platform-ios)
    * ---------------------------------------------------------------------- */
-  html.is-installed-app.platform-ios .native-app-header {
+  html.is-standalone-app.platform-ios .native-app-header {
     background: transparent;
     border-bottom: 1px solid transparent;
   }
-  html.is-installed-app.platform-ios .native-app-header.is-scrolled,
-  html.is-installed-app.platform-ios body.map-command-page .native-app-header {
+  html.is-standalone-app.platform-ios .native-app-header.is-scrolled,
+  html.is-standalone-app.platform-ios body.map-command-page .native-app-header {
     background: rgba(10, 18, 24, 0.72);
     backdrop-filter: blur(18px) saturate(185%);
     -webkit-backdrop-filter: blur(18px) saturate(185%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
-  html.is-installed-app.platform-ios[data-theme="light"] .native-app-header.is-scrolled,
-  html.is-installed-app.platform-ios[data-theme="light"] body.map-command-page .native-app-header {
+  html.is-standalone-app.platform-ios[data-theme="light"] .native-app-header.is-scrolled,
+  html.is-standalone-app.platform-ios[data-theme="light"] body.map-command-page .native-app-header {
     background: rgba(246, 251, 253, 0.78);
     border-bottom: 1px solid rgba(10, 30, 40, 0.10);
   }
-  html.is-installed-app.platform-ios .native-app-header .app-header-bar {
+  html.is-standalone-app.platform-ios .native-app-header .app-header-bar {
     height: 48px;
     justify-content: flex-end;
   }
-  html.is-installed-app.platform-ios .native-app-header .app-header-title {
+  html.is-standalone-app.platform-ios .native-app-header .app-header-title {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
@@ -6264,42 +6267,42 @@ html.is-installed-app .asense-curtain {
     pointer-events: none;
     white-space: nowrap;
   }
-  html.is-installed-app.platform-ios .native-app-header.is-scrolled .app-header-title,
-  html.is-installed-app.platform-ios body.map-command-page .native-app-header .app-header-title {
+  html.is-standalone-app.platform-ios .native-app-header.is-scrolled .app-header-title,
+  html.is-standalone-app.platform-ios body.map-command-page .native-app-header .app-header-title {
     opacity: 1;
   }
 
   /* iOS Large Title Banner (smoothly collapses into top glass bar on scroll) */
-  html.is-installed-app.platform-ios .ios-large-title-bar {
+  html.is-standalone-app.platform-ios .ios-large-title-bar {
     display: block !important;
     padding: calc(52px + env(safe-area-inset-top, 0px)) 1.15rem 0.55rem;
     will-change: opacity, transform;
   }
-  html.is-installed-app.platform-ios .ios-large-title-text {
+  html.is-standalone-app.platform-ios .ios-large-title-text {
     font-size: 1.85rem;
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.025em;
     color: var(--ink, #eef3f5);
   }
-  html.is-installed-app.platform-ios body:not(.map-command-page) main {
+  html.is-standalone-app.platform-ios body:not(.map-command-page) main {
     padding-top: 0 !important;
   }
-  html.is-installed-app.platform-ios body.map-command-page main.map-page {
+  html.is-standalone-app.platform-ios body.map-command-page main.map-page {
     padding-top: calc(48px + env(safe-area-inset-top, 0px)) !important;
   }
-  html.is-installed-app.platform-ios body.map-command-page .map-command-shell {
+  html.is-standalone-app.platform-ios body.map-command-page .map-command-shell {
     height: calc(100dvh - 48px - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* iOS Grouped Cards (18px radius, GPU-composited, zero double-glass lag) */
-  html.is-installed-app.platform-ios .card,
-  html.is-installed-app.platform-ios .goal-detail-card,
-  html.is-installed-app.platform-ios .goal-detail-metric,
-  html.is-installed-app.platform-ios .asensor-step-card,
-  html.is-installed-app.platform-ios body.about-page .goal,
-  html.is-installed-app.platform-ios body.about-page .tech-tile,
-  html.is-installed-app.platform-ios body.about-page .stat-card {
+  html.is-standalone-app.platform-ios .card,
+  html.is-standalone-app.platform-ios .goal-detail-card,
+  html.is-standalone-app.platform-ios .goal-detail-metric,
+  html.is-standalone-app.platform-ios .asensor-step-card,
+  html.is-standalone-app.platform-ios body.about-page .goal,
+  html.is-standalone-app.platform-ios body.about-page .tech-tile,
+  html.is-standalone-app.platform-ios body.about-page .stat-card {
     border-radius: 18px !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -6307,44 +6310,44 @@ html.is-installed-app .asense-curtain {
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     transform: translateZ(0);
   }
-  html.is-installed-app.platform-ios[data-theme="light"] .card,
-  html.is-installed-app.platform-ios[data-theme="light"] .goal-detail-card,
-  html.is-installed-app.platform-ios[data-theme="light"] .goal-detail-metric,
-  html.is-installed-app.platform-ios[data-theme="light"] .asensor-step-card,
-  html.is-installed-app.platform-ios[data-theme="light"] body.about-page .goal,
-  html.is-installed-app.platform-ios[data-theme="light"] body.about-page .tech-tile,
-  html.is-installed-app.platform-ios[data-theme="light"] body.about-page .stat-card {
+  html.is-standalone-app.platform-ios[data-theme="light"] .card,
+  html.is-standalone-app.platform-ios[data-theme="light"] .goal-detail-card,
+  html.is-standalone-app.platform-ios[data-theme="light"] .goal-detail-metric,
+  html.is-standalone-app.platform-ios[data-theme="light"] .asensor-step-card,
+  html.is-standalone-app.platform-ios[data-theme="light"] body.about-page .goal,
+  html.is-standalone-app.platform-ios[data-theme="light"] body.about-page .tech-tile,
+  html.is-standalone-app.platform-ios[data-theme="light"] body.about-page .stat-card {
     background: #ffffff !important;
     border: 1px solid rgba(10, 30, 40, 0.08) !important;
     box-shadow: 0 4px 16px rgba(8, 25, 36, 0.06) !important;
   }
 
   /* ------------------------------------------------------------------------
-   * ANDROID MATERIAL DESIGN 3 NATIVE APP FEEL (html.is-installed-app.platform-android)
+   * ANDROID MATERIAL DESIGN 3 NATIVE APP FEEL (html.is-standalone-app.platform-android)
    * ---------------------------------------------------------------------- */
-  html.is-installed-app.platform-android .native-app-header {
+  html.is-standalone-app.platform-android .native-app-header {
     background: var(--bg, #06090c);
     border-bottom: 1px solid transparent;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  html.is-installed-app.platform-android .native-app-header.is-scrolled {
+  html.is-standalone-app.platform-android .native-app-header.is-scrolled {
     background: #101b22;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
   }
-  html.is-installed-app.platform-android[data-theme="light"] .native-app-header {
+  html.is-standalone-app.platform-android[data-theme="light"] .native-app-header {
     background: #f4f8fa;
   }
-  html.is-installed-app.platform-android[data-theme="light"] .native-app-header.is-scrolled {
+  html.is-standalone-app.platform-android[data-theme="light"] .native-app-header.is-scrolled {
     background: #e6eff3;
     border-bottom: 1px solid rgba(10, 30, 40, 0.08);
     box-shadow: 0 2px 6px rgba(8, 25, 36, 0.08);
   }
-  html.is-installed-app.platform-android .native-app-header .app-header-bar {
+  html.is-standalone-app.platform-android .native-app-header .app-header-bar {
     height: 56px;
   }
-  html.is-installed-app.platform-android .native-app-header .app-header-title {
+  html.is-standalone-app.platform-android .native-app-header .app-header-title {
     font-size: 1.18rem;
     font-weight: 600;
     letter-spacing: 0;
@@ -6353,22 +6356,22 @@ html.is-installed-app .asense-curtain {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  html.is-installed-app.platform-android body:not(.map-command-page) main {
+  html.is-standalone-app.platform-android body:not(.map-command-page) main {
     padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
   }
-  html.is-installed-app.platform-android body.map-command-page main.map-page {
+  html.is-standalone-app.platform-android body.map-command-page main.map-page {
     padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
   }
-  html.is-installed-app.platform-android body.map-command-page .map-command-shell {
+  html.is-standalone-app.platform-android body.map-command-page .map-command-shell {
     height: calc(100dvh - 56px - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* Keep local Dev Switcher neatly below the native App Header */
-  html.is-installed-app .dev-platform-switcher {
+  html.is-standalone-app .dev-platform-switcher {
     top: calc(58px + env(safe-area-inset-top, 0px));
     right: 10px;
   }
-  html.is-installed-app body.map-command-page .dev-platform-switcher {
+  html.is-standalone-app body.map-command-page .dev-platform-switcher {
     top: calc(110px + env(safe-area-inset-top, 0px));
   }
 }

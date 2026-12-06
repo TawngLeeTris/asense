@@ -274,8 +274,8 @@ button{font-family:inherit}
 .btn:hover{background:var(--ink);color:var(--bg)}
 
 footer{border-top:1px solid var(--line);padding:3rem 2rem;scroll-snap-align:end}
-html:not(.is-installed-app) body > footer{display:block}
-html.is-installed-app body:not(.about-page) > footer{display:none}
+html:not(.is-standalone-app) body > footer{display:block}
+html.is-standalone-app body:not(.about-page) > footer{display:none}
 @media (display-mode:standalone){
   body.app-dashboard > footer{display:none!important}
 }
@@ -810,28 +810,29 @@ h1,h2,h3,h4,h5,h6 {
 .dashboard-permissions{display:flex;align-items:center;gap:.9rem;margin-top:1.5rem;padding:1rem 1.15rem;border:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.5}
 .dashboard-permissions strong{color:var(--ink);font-weight:500}
 .dashboard-permission-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;color:var(--primary-color)}
-.app-bottom-nav{display:none}
-html.is-installed-app header{background:var(--bg);border-color:var(--line)}
-html.is-installed-app .nav-toggle{display:none!important}
-html.is-installed-app .nav-links{
+.app-bottom-nav,
+html:not(.is-standalone-app) .app-bottom-nav{display:none!important}
+html.is-standalone-app header{background:var(--bg);border-color:var(--line)}
+html.is-standalone-app .nav-toggle{display:none!important}
+html.is-standalone-app .nav-links{
   position:static!important;inset:auto!important;display:flex!important;flex-direction:row!important;
   align-items:center!important;gap:.4rem!important;width:auto!important;height:auto!important;overflow:visible!important;
   padding:0!important;transform:none!important;background:none!important
 }
-html.is-installed-app .nav-links>li{display:none!important}
-html.is-installed-app .nav-links>li.tools{display:flex!important;width:auto!important}
-html.is-installed-app .nav-links li.tools .tool-btn{min-width:40px;min-height:40px}
-html.is-installed-app .nav-container{padding:.65rem 1.2rem}
-html.is-installed-app .logo img{height:32px}
-html.is-installed-app .dashboard{padding:6rem 1.15rem calc(10.5rem + env(safe-area-inset-bottom));min-height:100svh}
-html.is-installed-app .dashboard-camera{
+html.is-standalone-app .nav-links>li{display:none!important}
+html.is-standalone-app .nav-links>li.tools{display:flex!important;width:auto!important}
+html.is-standalone-app .nav-links li.tools .tool-btn{min-width:40px;min-height:40px}
+html.is-standalone-app .nav-container{padding:.65rem 1.2rem}
+html.is-standalone-app .logo img{height:32px}
+html.is-standalone-app .dashboard{padding:6rem 1.15rem calc(10.5rem + env(safe-area-inset-bottom));min-height:100svh}
+html.is-standalone-app .dashboard-camera{
   position:fixed;z-index:80;inset:auto 1rem calc(5.2rem + env(safe-area-inset-bottom));max-width:620px;
   margin:0 auto;box-shadow:0 8px 26px rgba(0,0,0,.3)
 }
-html.is-installed-app .app-bottom-nav{
+html.is-standalone-app .app-bottom-nav{
   grid-template-columns:repeat(5,minmax(0,1fr));
 }
-html.is-installed-app body.about-page{padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
+html.is-standalone-app body.about-page{padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
 @media(max-width:560px){
   .pwa-notice{inset-inline:.65rem;gap:.6rem;padding:.75rem;font-size:.82rem}
   .pwa-install-button{padding:.5rem .65rem}
@@ -839,6 +840,6 @@ html.is-installed-app body.about-page{padding-bottom:calc(1.5rem + env(safe-area
   .dashboard-welcome{padding:1.4rem}
   .dashboard-grid{gap:.65rem}
   .dashboard-tile{min-height:145px;padding:.9rem}
-  html.is-installed-app .dashboard{padding:5.6rem .85rem calc(10rem + env(safe-area-inset-bottom))}
-  html.is-installed-app .dashboard-camera{inset-inline:.75rem}
+  html.is-standalone-app .dashboard{padding:5.6rem .85rem calc(10rem + env(safe-area-inset-bottom))}
+  html.is-standalone-app .dashboard-camera{inset-inline:.75rem}
 }

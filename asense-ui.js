@@ -18,7 +18,7 @@
    *      (html.is-installed-app) so iOS & Android apps switch tabs instantly.
    * ======================================================================== */
   function isStandaloneApp() {
-    return document.documentElement.classList.contains('is-installed-app')
+    return document.documentElement.classList.contains('is-standalone-app')
       || window.matchMedia('(display-mode: standalone)').matches
       || navigator.standalone === true;
   }

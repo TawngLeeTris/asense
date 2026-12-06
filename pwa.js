@@ -174,18 +174,22 @@
   }
 
   function resolveAppMode() {
+    // Always clear any legacy localStorage flag so mobile browsers never get stuck in App Mode
+    try { localStorage.removeItem(PREVIEW_APP_KEY); } catch {}
     if (detectedStandalone) return true;
     const q = new URLSearchParams(window.location.search).get("app");
     if (q === "1" || q === "true") {
-      try { localStorage.setItem(PREVIEW_APP_KEY, "1"); } catch {}
+      if (isLocal) {
+        try { sessionStorage.setItem(PREVIEW_APP_KEY, "1"); } catch {}
+      }
       return true;
     }
     if (q === "0" || q === "false") {
-      try { localStorage.removeItem(PREVIEW_APP_KEY); } catch {}
+      try { sessionStorage.removeItem(PREVIEW_APP_KEY); } catch {}
       return false;
     }
     if (isLocal) {
-      try { return localStorage.getItem(PREVIEW_APP_KEY) === "1"; } catch {}
+      try { return sessionStorage.getItem(PREVIEW_APP_KEY) === "1"; } catch {}
     }
     return false;
   }
@@ -196,14 +200,35 @@
   let popupEl = null;
   let offlineBar = null;
   let syncIOSBubbleLayout = null;
+  let booted = false;
+
+  function unmountStandaloneChrome() {
+    document.querySelector(".app-bottom-nav")?.remove();
+    document.getElementById("asense-app-header")?.remove();
+    document.getElementById("asense-ios-large-title")?.remove();
+    appHeaderEl = null;
+    largeTitleEl = null;
+    syncIOSBubbleLayout = null;
+  }
+
+  function syncStandaloneChrome() {
+    if (!booted) return;
+    if (activeAppMode) {
+      mountBottomNav();
+      initNativeAppHeader();
+      syncAppHeaderContent();
+    } else {
+      unmountStandaloneChrome();
+    }
+  }
 
   function syncRootClasses() {
     const root = document.documentElement;
-    root.classList.remove("platform-ios", "platform-android");
+    root.classList.remove("platform-ios", "platform-android", "is-installed-app");
     root.classList.add(`platform-${activePlatform}`);
     root.dataset.platform = activePlatform;
 
-    root.classList.toggle("is-installed-app", activeAppMode);
+    root.classList.toggle("is-standalone-app", activeAppMode);
     root.dataset.appMode = activeAppMode ? "standalone" : "browser";
 
     document.querySelectorAll("[data-dev-platform]").forEach((btn) => {
@@ -217,6 +242,7 @@
       appBtn.setAttribute("aria-pressed", String(activeAppMode));
       appBtn.textContent = activeAppMode ? "App: ON" : "App: OFF";
     }
+    syncStandaloneChrome();
     renderInstallPopup();
     if (syncIOSBubbleLayout) {
       requestAnimationFrame(() => syncIOSBubbleLayout(true));
@@ -244,8 +270,8 @@
     setAppMode: (enabled) => {
       activeAppMode = Boolean(enabled) || detectedStandalone;
       try {
-        if (enabled) localStorage.setItem(PREVIEW_APP_KEY, "1");
-        else localStorage.removeItem(PREVIEW_APP_KEY);
+        if (enabled && isLocal) sessionStorage.setItem(PREVIEW_APP_KEY, "1");
+        else sessionStorage.removeItem(PREVIEW_APP_KEY);
       } catch {}
       syncRootClasses();
     },
@@ -324,22 +350,9 @@
     return seg.toLowerCase();
   }
 
-  function addAppNavigation() {
-    const navLinks = document.querySelector(".nav-links");
-    if (navLinks) {
-      const homeLink = navLinks.querySelector('a[href="index.html"]');
-      if (homeLink) homeLink.textContent = "Trang chủ";
-      const logo = document.querySelector(".logo");
-      if (logo) logo.setAttribute("aria-label", "ASENSE - Trang chủ");
-      if (!navLinks.querySelector('a[href="about.html"]')) {
-        const aboutItem = document.createElement("li");
-        aboutItem.innerHTML = '<a href="about.html">Về chúng tôi</a>';
-        const tools = navLinks.querySelector(".tools");
-        navLinks.insertBefore(aboutItem, tools);
-      }
-    }
-
-    if (!document.querySelector(".app-bottom-nav")) {
+  function mountBottomNav() {
+    if (!activeAppMode || document.querySelector(".app-bottom-nav")) return;
+    {
       const page = currentPageName();
       const isAboutGroup = ["about.html", "personalized-treatment.html", "gis-data-map.html", "low-cost-product.html"].includes(page);
 
@@ -569,6 +582,22 @@
       document.body.append(nav);
       requestAnimationFrame(() => syncIOSBubbleLayout && syncIOSBubbleLayout(true));
       document.dispatchEvent(new CustomEvent("asense:app-navigation-ready"));
+    }
+  }
+
+  function addAppNavigation() {
+    const navLinks = document.querySelector(".nav-links");
+    if (navLinks) {
+      const homeLink = navLinks.querySelector('a[href="index.html"]');
+      if (homeLink) homeLink.textContent = "Trang chủ";
+      const logo = document.querySelector(".logo");
+      if (logo) logo.setAttribute("aria-label", "ASENSE - Trang chủ");
+      if (!navLinks.querySelector('a[href="about.html"]')) {
+        const aboutItem = document.createElement("li");
+        aboutItem.innerHTML = '<a href="about.html">Về chúng tôi</a>';
+        const tools = navLinks.querySelector(".tools");
+        navLinks.insertBefore(aboutItem, tools);
+      }
     }
 
     // Local Dev/Test Toolbar (ONLY visible on localhost / 127.0.0.1)
@@ -818,8 +847,9 @@
   }
 
   function bootPWA() {
+    booted = true;
     addAppNavigation();
-    initNativeAppHeader();
+    syncStandaloneChrome();
     initPointerFeedback();
 
     popupEl = document.createElement("aside");

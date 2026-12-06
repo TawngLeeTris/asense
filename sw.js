@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "asense-static-v33";
+const CACHE_NAME = "asense-static-v34";
 const STATIC_PATHS = [
   "/manifest.webmanifest",
   "/html/index.html",
